@@ -1,0 +1,1194 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KaamSetu · Instant On-Demand Home Services</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<script>
+  // Apply saved theme immediately to prevent flashing
+  (function(){
+    var savedTheme = localStorage.getItem('kaamsetu_theme');
+    if(!savedTheme){
+      savedTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    document.documentElement.setAttribute('data-theme', savedTheme);
+  })();
+</script>
+<style>
+:root{
+  --bg:#F6F8F5; --surface:#FFFFFF; --ink:#0F172A; --muted:#526071; --line:#E2E8DF;
+  --accent:#0C831F; --accent-hover:#096C19; --accent-ink:#FFFFFF; --accent-soft:#EBF7EE;
+  --brand:#0284C7; --brand-soft:#E0F2FE;
+  --good:#059669; --good-bg:#ECFDF5; --warn:#D97706; --warn-bg:#FFFBEB;
+  --bad:#DC2626; --bad-bg:#FEF2F2; --neutral-bg:#EEF2EB; --focus:#0C831F;
+  --star:#F59E0B; --star-bg:#FEF3C7;
+  --f-body:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  --shadow-sm:0 1px 3px 0 rgb(12 131 31 / 0.05);
+  --shadow-md:0 4px 14px -2px rgb(12 131 31 / 0.08), 0 2px 6px -2px rgb(0 0 0 / 0.04);
+  --shadow-lg:0 12px 24px -4px rgb(12 131 31 / 0.12), 0 4px 10px -4px rgb(0 0 0 / 0.06);
+  color-scheme:light;
+}
+[data-theme="dark"]{
+  --bg:#0A0F0D; --surface:#121A15; --ink:#F1F5F9; --muted:#8FA095; --line:#1C2921;
+  --accent:#10B981; --accent-hover:#059669; --accent-ink:#062314; --accent-soft:#132E21;
+  --brand:#38BDF8; --brand-soft:#0C2538;
+  --good:#34D399; --good-bg:#064E3B; --warn:#FBBF24; --warn-bg:#451A03;
+  --bad:#F87171; --bad-bg:#450A0A; --neutral-bg:#1A261F; --focus:#34D399;
+  --star:#FBBF24; --star-bg:#3A2605;
+  --shadow-sm:0 1px 3px 0 rgb(0 0 0 / 0.3);
+  --shadow-md:0 4px 14px -2px rgb(0 0 0 / 0.4);
+  --shadow-lg:0 12px 24px -4px rgb(0 0 0 / 0.6);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{
+  margin:0; background:var(--bg); color:var(--ink); font:400 15px/1.6 var(--f-body);
+  padding-block:16px 72px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  transition:background-color .2s, color .2s;
+}
+.wrap{max-width:1160px;margin-inline:auto;display:flex;flex-direction:column;gap:24px}
+h1,h2,h3,p,ol,dl,dd{margin:0}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+/* header */
+.top{
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+  gap:12px 20px; padding-bottom:14px; border-bottom:1.5px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+.mark-icon{
+  width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg, var(--accent) 0%, #059669 100%);
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;font-weight:800;
+  box-shadow:0 4px 12px rgba(12,131,31,0.25);flex:none;
+}
+.wm{font-weight:800;font-size:22px;letter-spacing:-0.02em;line-height:1}
+.wm small{display:block;font-weight:600;font-size:12px;color:var(--accent);letter-spacing:0;margin-top:4px}
+.navgroup{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.tabs{display:flex;flex-wrap:wrap;gap:4px 16px}
+.tabs a{font-weight:600;font-size:14px;text-decoration:none;padding:8px 0;border-bottom:2px solid transparent;color:var(--muted);transition:all 0.15s}
+.tabs a:hover{color:var(--ink)}
+.tabs a.on{color:var(--accent);border-bottom-color:var(--accent)}
+.authbar{display:flex;align-items:center;gap:10px;font-size:13px}
+
+/* theme toggle button */
+.theme-btn{
+  background:var(--surface); border:1.5px solid var(--line); border-radius:99px;
+  padding:6px 12px; font-size:13px; font-weight:600; color:var(--ink); cursor:pointer;
+  display:inline-flex; align-items:center; gap:6px; transition:all .15s;
+}
+.theme-btn:hover{border-color:var(--accent);background:var(--accent-soft)}
+
+/* hero banner */
+.hero{
+  background:linear-gradient(180deg, var(--surface) 0%, var(--bg) 100%);
+  border:1.5px solid var(--line); border-radius:16px; padding:28px 24px;
+  display:flex; flex-direction:column; gap:20px; box-shadow:var(--shadow-sm);
+}
+.hero-tag{
+  display:inline-flex; align-items:center; gap:6px; font-weight:700; font-size:12px;
+  text-transform:uppercase; letter-spacing:0.05em; color:var(--accent); background:var(--accent-soft);
+  padding:4px 12px; border-radius:99px; width:fit-content; border:1px solid rgba(12,131,31,0.2);
+}
+.hero h1{font-weight:800;font-size:clamp(26px,4vw,38px);line-height:1.15;letter-spacing:-0.03em}
+.hero p.lede{color:var(--muted);font-size:16px;max-width:70ch}
+
+/* category grid */
+.cat-grid{
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:12px;
+}
+.cat-card{
+  background:var(--surface); border:1.5px solid var(--line); border-radius:12px;
+  padding:14px 10px; text-align:center; cursor:pointer; transition:all 0.2s;
+  display:flex; flex-direction:column; align-items:center; gap:6px; user-select:none;
+}
+.cat-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.cat-card.active{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:700}
+.cat-icon{font-size:28px;line-height:1}
+.cat-title{font-size:13px;font-weight:700}
+
+/* stats strip */
+.stats-strip{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;
+}
+.stat-box{
+  background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:14px 18px;
+  display:flex;align-items:center;gap:14px;box-shadow:var(--shadow-sm);
+}
+.stat-num{font-size:24px;font-weight:800;color:var(--accent);font-family:var(--f-mono);line-height:1}
+.stat-label{font-size:12px;color:var(--muted);font-weight:600}
+
+/* filters */
+.filter-row{
+  display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+  background:var(--surface); border:1.5px solid var(--line); border-radius:14px; padding:16px;
+  box-shadow:var(--shadow-sm);
+}
+.filter-row .field{flex:1;min-width:180px}
+.listhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;align-items:baseline}
+#count{font-weight:700;font-size:14px;font-family:var(--f-mono)}
+#status{color:var(--muted);font-size:13px}
+
+/* fields & inputs */
+label,.lab{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:6px}
+input[type=text],input[type=tel],input[type=password],input[type=number],input[type=date],select,textarea{
+  width:100%;min-width:0;font:400 15px var(--f-body);color:var(--ink);background:var(--bg);
+  border:1.5px solid var(--line);border-radius:8px;padding:10px 14px;min-height:44px;transition:border-color .15s;
+}
+textarea{min-height:96px;resize:vertical}
+input:hover,select:hover,textarea:hover{border-color:var(--muted)}
+input:focus,select:focus,textarea:focus{border-color:var(--focus);outline:none}
+.field{min-width:0}
+.field .hint{font-size:12px;color:var(--muted);margin-top:4px}
+.check input{width:18px;height:18px;accent-color:var(--accent);flex:none}
+.check span{font-size:14px;color:var(--ink);font-weight:500}
+.check label{margin:0;display:flex;align-items:center;gap:8px;cursor:pointer}
+
+/* buttons */
+.btn{
+  font:600 14px var(--f-body);padding:8px 16px;min-height:40px;border-radius:8px;
+  border:1.5px solid var(--line);background:var(--surface);color:var(--ink);
+  cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:all .15s;
+}
+.btn:hover{background:var(--neutral-bg);border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.btn.danger{border-color:var(--bad);color:var(--bad);background:transparent}
+.btn.danger:hover{background:var(--bad-bg)}
+.btn.warn{border-color:var(--warn);color:var(--warn);background:transparent}
+.btn.warn:hover{background:var(--warn-bg)}
+.btn.small{min-height:34px;padding:4px 10px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:18px}
+.card{
+  background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:18px;
+  display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow-sm);transition:all .2s;
+}
+.card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.card-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.trade{font-weight:700;font-size:11px;font-family:var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
+.avail{font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+.avail i{width:8px;height:8px;border-radius:50%;background:var(--muted);display:inline-block}
+.avail.now i{background:var(--good);box-shadow:0 0 0 3px rgba(5,150,105,0.2)}
+.avail.now{color:var(--good);font-weight:700}
+.wname{font-weight:800;font-size:18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rating-pill{
+  display:inline-flex;align-items:center;gap:4px;background:var(--star-bg);color:var(--star);
+  font-weight:700;font-size:12px;padding:2px 8px;border-radius:99px;font-family:var(--f-mono);
+}
+.where{color:var(--muted);font-size:14px}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;font-size:13px;align-items:baseline}
+.facts dt{font-weight:700;font-size:11px;font-family:var(--f-mono);text-transform:uppercase;color:var(--muted)}
+.facts dd{overflow-wrap:anywhere}
+.about{font-size:13px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card-foot{
+  margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:10px;
+  flex-wrap:wrap;padding-top:14px;border-top:1px dashed var(--line);
+}
+.rate{font-weight:800;font-size:20px;font-family:var(--f-mono);color:var(--ink)}
+.rate small{font-size:12px;color:var(--muted);font-weight:400}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--neutral-bg);color:var(--ink)}
+.chip.good{background:var(--good-bg);color:var(--good)}
+.chip.warn{background:var(--warn-bg);color:var(--warn)}
+.chip.bad{background:var(--bad-bg);color:var(--bad)}
+.chip.sos{background:#FEE2E2;color:#DC2626;font-weight:700}
+
+/* empty state */
+.empty-box{
+  grid-column:1/-1; padding:48px 24px; border:2px dashed var(--line); border-radius:16px;
+  text-align:center; background:var(--surface); display:flex; flex-direction:column;
+  align-items:center; gap:16px;
+}
+.empty-icon{font-size:42px}
+.empty-box h3{font-size:20px;font-weight:800}
+.empty-box p{color:var(--muted);font-size:15px;max-width:48ch}
+
+/* forms & split view */
+.split{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px 32px;align-items:start}
+.panel{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:22px;box-shadow:var(--shadow-sm)}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.form .full{grid-column:1/-1}
+.skills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.opt{
+  display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:8px;
+  padding:10px 12px;cursor:pointer;background:var(--bg);font-size:14px;transition:all .15s;
+}
+.opt input{accent-color:var(--accent);margin-top:4px;flex:none}
+.opt:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.opt b{display:block;font-weight:700}
+.opt small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.msg{font-size:14px;font-weight:500;min-height:1.4em}
+.msg.err{color:var(--bad)} .msg.ok{color:var(--good)}
+.side h2,.sec h2{font-weight:800;font-size:20px;letter-spacing:-0.02em;margin-bottom:12px}
+.side ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;color:var(--muted);font-size:14px}
+.status-banner{padding:12px 14px;border-radius:8px;margin-bottom:16px;font-size:14px;border:1px solid var(--line);background:var(--neutral-bg)}
+.status-banner.good{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+.status-banner.warn{background:var(--warn-bg);border-color:var(--warn);color:var(--warn)}
+.status-banner.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.danger-zone{margin-top:20px;padding-top:16px;border-top:1.5px dashed var(--line);display:flex;flex-direction:column;gap:10px}
+
+/* requests & bookings */
+.sec{display:flex;flex-direction:column;gap:14px}
+.rlist{display:flex;flex-direction:column;gap:14px}
+.req{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow-sm)}
+.req-h{display:flex;flex-wrap:wrap;gap:8px 12px;justify-content:space-between;align-items:center}
+.req-h b{font-size:16px;font-weight:700}
+.req p{font-size:14px}
+.meta{font-size:13px;font-family:var(--f-mono);color:var(--muted)}
+.mono{font-family:var(--f-mono)}
+
+/* dialog */
+dialog{width:min(680px,calc(100% - 24px));max-height:calc(100% - 24px);padding:0;border:1.5px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);box-shadow:var(--shadow-lg)}
+dialog::backdrop{background:rgba(10,15,13,0.7);backdrop-filter:blur(4px)}
+.dinner{padding:22px;display:flex;flex-direction:column;gap:18px}
+.dhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.hirebox{border-top:1px solid var(--line);padding-top:16px}
+.hirebox h3{font-weight:800;font-size:18px;margin-bottom:12px}
+.note{font-size:13px;color:var(--muted);background:var(--neutral-bg);border-radius:8px;padding:10px 12px}
+.foot{font-size:13px;color:var(--muted);max-width:70ch}
+
+/* toast */
+#toast{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;pointer-events:none;padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));z-index:99}
+#toast span{background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;font-weight:600;font-size:14px;max-width:100%;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;box-shadow:var(--shadow-lg)}
+#toast.on span{opacity:1;transform:none}
+
+/* code block for api docs */
+pre.code-view{background:var(--neutral-bg);padding:12px;border-radius:8px;font-family:var(--f-mono);font-size:13px;overflow-x:auto;border:1px solid var(--line);color:var(--ink)}
+
+@media (max-width:760px){
+  .split{grid-template-columns:minmax(0,1fr)}
+  .form{grid-template-columns:minmax(0,1fr)}
+  .skills{grid-template-columns:minmax(0,1fr)}
+  .cat-grid{grid-template-columns:repeat(4,1fr)}
+}
+@media (max-width:480px){
+  .cat-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- HEADER -->
+  <header class="top">
+    <a class="brand" href="#find" aria-label="KaamSetu home">
+      <div class="mark-icon">⚡</div>
+      <div class="wm">KaamSetu<small>amp;
+    </a>
+    <div class="navgroup">
+      <nav class="tabs" aria-label="Sections">
+        <a id="tab-find" href="#find">Find Services</a>
+        <a id="tab-join" href="#join">+ Add Worker Profile</a>
+        <a id="tab-requests" href="#requests">My Bookings</a>
+        <a id="tab-admin" href="#admin" hidden>Admin Moderation</a>
+        <a id="tab-api" href="#api">API Docs</a>
+      </nav>
+
+      <!-- Theme Switcher Button -->
+      <button id="themeToggle" class="theme-btn" type="button" aria-label="Toggle theme">
+        <span id="themeIcon">🌙</span> <span id="themeLabel">Dark Mode</span>
+      </button>
+
+      <div class="authbar" id="authBar"></div>
+    </div>
+  </header>
+
+  <!-- VIEW 1: FIND SERVICES -->
+  <section id="view-find" class="wrap" style="gap:20px">
+    <div class="hero">
+      <span class="hero-tag">⚡ 15-30 Min Doorstep &amp; Roadside Help</span>
+      <div>
+        <h1>Mechanics, Electricians &amp; Handymen from Home</h1>
+        <p class="lede">Find verified nearby technicians for emergency roadside puncture, battery jumpstart, electrical short circuits, plumbing and appliances.</p>
+      </div>
+
+      <!-- Category Quick Select -->
+      <div>
+        <label style="margin-bottom:8px">Popular Categories</label>
+        <div class="cat-grid" id="catGrid">
+          <div class="cat-card" data-trade="Electrician"><div class="cat-icon">⚡</div><div class="cat-title">Electrician</div></div>
+          <div class="cat-card" data-trade="Mechanic"><div class="cat-icon">🔧</div><div class="cat-title">Mechanic</div></div>
+          <div class="cat-card" data-trade="Plumber"><div class="cat-icon">🚰</div><div class="cat-title">Plumber</div></div>
+          <div class="cat-card" data-trade="AC & appliance repair"><div class="cat-icon">❄️</div><div class="cat-title">AC Repair</div></div>
+          <div class="cat-card" data-trade="Carpenter"><div class="cat-icon">🪚</div><div class="cat-title">Carpenter</div></div>
+          <div class="cat-card" data-trade="House cleaner"><div class="cat-icon">🧹</div><div class="cat-title">Cleaner</div></div>
+          <div class="cat-card" data-trade="Cook"><div class="cat-icon">🍳</div><div class="cat-title">Cook</div></div>
+          <div class="cat-card" data-trade="Painter"><div class="cat-icon">🎨</div><div class="cat-title">Painter</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Platform Counters -->
+    <div class="stats-strip" id="statsStrip">
+      <div class="stat-box"><div class="stat-num" id="statWorkers">0</div><div><div class="stat-label">Active Technicians</div></div></div>
+      <div class="stat-box"><div class="stat-num" id="statBookings">0</div><div><div class="stat-label">Total Jobs Handled</div></div></div>
+      <div class="stat-box"><div class="stat-num" id="statRating">5.0★</div><div><div class="stat-label">Average Satisfaction</div></div></div>
+      <div class="stat-box"><div class="stat-num">15m</div><div><div class="stat-label">Avg SOS Arrival Time</div></div></div>
+    </div>
+
+    <!-- Search & Filters -->
+    <div class="filter-row" id="filters">
+      <div class="field" style="flex:2"><label for="fQ">Search by Name, Skill or Locality</label><input type="text" id="fQ" placeholder="e.g. Connaught Place, wiring, puncture, motor" autocomplete="off"></div>
+      <div class="field"><label for="fTrade">Trade Category</label><select id="fTrade"><option value="">All trades</option></select></div>
+      <div class="field"><label for="fSkill">Skill Level</label>
+        <select id="fSkill"><option value="">Any</option><option value="skilled">Skilled Specialist</option><option value="semi">Semi-skilled</option><option value="unskilled">Helper</option></select>
+      </div>
+      <div class="field"><label for="fRate">Max Daily Rate</label>
+        <select id="fRate"><option value="">Any</option><option value="500">Up to ₹500</option><option value="700">Up to ₹700</option><option value="1000">Up to ₹1,000</option><option value="1500">Up to ₹1,500</option></select>
+      </div>
+      <div class="field"><label for="fSort">Sort By</label>
+        <select id="fSort"><option value="rating">Highest Rated</option><option value="exp">Most Experience</option><option value="rate-asc">Lowest Rate</option><option value="rate-desc">Highest Rate</option></select>
+      </div>
+      <div class="check" style="align-self:end;padding-bottom:12px">
+        <label for="fSos"><input type="checkbox" id="fSos"><span>⚡ 15-min SOS only</span></label>
+      </div>
+    </div>
+
+    <div class="listhead">
+      <p id="count" aria-live="polite"></p>
+      <p id="status" role="status"></p>
+    </div>
+
+    <div id="grid" class="grid"></div>
+    <p class="foot">All listed technicians carry their own tools and are pre-screened. You can track booking progress and cancel or review anytime.</p>
+  </section>
+
+  <!-- VIEW 2: ADD / MANAGE WORKER PROFILE -->
+  <section id="view-join" hidden>
+    <div class="split">
+      <div class="panel">
+        <h2 id="joinTitle" style="font-weight:800;font-size:24px;margin-bottom:12px">Add Your Technician / Worker Profile</h2>
+        <div id="workerStatusBanner" class="status-banner" hidden></div>
+
+        <form id="joinForm" class="form" novalidate>
+          <div class="field"><label for="jName">Your Full Name</label><input type="text" id="jName" maxlength="60" autocomplete="name" placeholder="e.g. Ramesh Kumar"></div>
+          <div class="field"><label for="jPhone">Mobile Number (10 digits)</label><input type="tel" id="jPhone" inputmode="numeric" maxlength="14" placeholder="10-digit phone" autocomplete="tel"></div>
+          <div class="field"><label for="jTrade">Primary Trade / Service</label><select id="jTrade"></select></div>
+          <div class="field" id="jTradeOtherWrap" hidden><label for="jTradeOther">Specify Trade</label><input type="text" id="jTradeOther" maxlength="40"></div>
+          <div class="field"><label for="jArea">Operational Area / Locality</label><input type="text" id="jArea" maxlength="60" placeholder="e.g. Indirapuram, Sector 62"></div>
+          <div class="field"><label for="jExp">Years of Experience</label><input type="number" id="jExp" min="0" max="60" inputmode="numeric" placeholder="e.g. 5"></div>
+
+          <div class="full">
+            <span class="lab" id="skillLab">Skill Level</span>
+            <div class="skills" role="radiogroup" aria-labelledby="skillLab">
+              <label class="opt"><input type="radio" name="skill" value="skilled" checked><span><b>Skilled</b><small>Trained or certified. Independent specialist.</small></span></label>
+              <label class="opt"><input type="radio" name="skill" value="semi"><span><b>Semi-skilled</b><small>Knows routine fixes and basic support.</small></span></label>
+              <label class="opt"><input type="radio" name="skill" value="unskilled"><span><b>Helper</b><small>Physical assistance, lifting, carrying.</small></span></label>
+            </div>
+          </div>
+
+          <div class="field"><label for="jEdu">Education</label><select id="jEdu"></select></div>
+          <div class="field"><label for="jRate">Base Daily Rate (₹)</label><input type="number" id="jRate" min="100" max="20000" inputmode="numeric" placeholder="e.g. 600"></div>
+          <div class="field full"><label for="jCred">Degree, Diploma or Trade Certificate</label><input type="text" id="jCred" maxlength="100" placeholder="e.g. ITI Electrician (NCVT) or Trade Diploma"></div>
+          <div class="check"><label for="jShowCert"><input type="checkbox" id="jShowCert"><span>I can present original certificate</span></label></div>
+          <div class="check"><label for="jTools"><input type="checkbox" id="jTools" checked><span>I carry all required equipment and tools</span></label></div>
+          <div class="check"><label for="jEmergency"><input type="checkbox" id="jEmergency" checked><span>⚡ Available for 15-30 min emergency calls</span></label></div>
+          <div class="field"><label for="jAvail">Availability Status</label><select id="jAvail"><option value="now">Available right now</option><option value="week">Free from next week</option><option value="wknd">Weekends only</option><option value="busy">Busy right now</option></select></div>
+          <div class="field full"><label for="jAbout">About Your Work &amp; Past Experience</label><textarea id="jAbout" maxlength="400" placeholder="Highlight repairs you specialize in, locations covered, emergency readiness."></textarea></div>
+          <div class="full actions">
+            <button class="btn primary" id="jSave" type="submit">Publish Worker Profile</button>
+            <span class="msg" id="joinMsg" role="status"></span>
+          </div>
+        </form>
+
+        <div id="workerControls" class="danger-zone" hidden>
+          <h3 style="font-weight:800;font-size:18px">Profile Visibility &amp; Status</h3>
+          <p class="hint" id="activeHint">Deactivating temporarily removes your card from search without deleting history.</p>
+          <div class="actions">
+            <button class="btn warn" id="jToggleActive" type="button">Pause Profile</button>
+            <button class="btn danger" id="jDelete" type="button">Delete Profile Permanently</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="panel side">
+        <h2>How Worker Profiles Work</h2>
+        <ul>
+          <li><b>Instant Live Search:</b> Once you save, your profile appears directly on the Find Services directory.</li>
+          <li><b>Privacy Protection:</b> Your phone number is only unlocked to customers whose job request you accept.</li>
+          <li><b>Direct Bookings:</b> Receive requests right in your dashboard, call the customer directly, and collect payments on completion.</li>
+          <li><b>5-Star Feedback:</b> Complete jobs promptly to earn high ratings and rank higher in customer searches.</li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <!-- VIEW 3: MY BOOKINGS & REQUESTS -->
+  <section id="view-requests" hidden>
+    <div id="reqBody" class="wrap" style="gap:28px"></div>
+  </section>
+
+  <!-- VIEW 4: ADMIN MODERATION -->
+  <section id="view-admin" hidden>
+    <div class="sec">
+      <h2>Admin Worker Moderation Queue</h2>
+      <p class="note">View, manage, and verify all worker profiles across the platform.</p>
+      <div id="adminList" class="rlist"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 5: API DOCUMENTATION -->
+  <section id="view-api" hidden>
+    <div class="panel">
+      <h2>KaamSetu Developer REST API</h2>
+      <p style="color:var(--muted);margin-bottom:16px">This platform runs a clean RESTful JSON API. Any frontend (React, Next.js, Flutter, Android, iOS, or curl) can query technicians, authenticate, create bookings, and update job status.</p>
+
+      <div style="display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap">
+        <a class="btn primary small" href="/api/docs" target="_blank">Open Raw API JSON Schema</a>
+        <a class="btn small" href="/api/workers" target="_blank">Test /api/workers</a>
+        <a class="btn small" href="/api/stats" target="_blank">Test /api/stats</a>
+      </div>
+
+      <h3 style="margin-top:20px;margin-bottom:8px">1. Authentication</h3>
+      <p class="meta">Pass authentication either via cookie or with <code>Authorization: Bearer &lt;token&gt;</code>.</p>
+      <pre class="code-view">curl -X POST http://localhost:5000/api/login \
+  -H "Content-Type: application/json" \
+  -d '{"phone": "9876543210", "password": "yourpassword"}'</pre>
+
+      <h3 style="margin-top:20px;margin-bottom:8px">2. Search Workers / Handymen</h3>
+      <pre class="code-view">curl -X GET "http://localhost:5000/api/workers?trade=Electrician&emergency=1"</pre>
+
+      <h3 style="margin-top:20px;margin-bottom:8px">3. Create an Instant Booking Request</h3>
+      <pre class="code-view">curl -X POST http://localhost:5000/api/requests \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "workerId": 1,
+    "customerName": "Customer Name",
+    "customerPhone": "9811122233",
+    "area": "Noida Sector 62",
+    "details": "Electric MCB tripping continuously, need emergency repair",
+    "startDate": "2026-11-27",
+    "bookingType": "instant",
+    "days": 1
+  }'</pre>
+    </div>
+  </section>
+</div>
+
+<!-- WORKER PROFILE & HIRE DIALOG -->
+<dialog id="dlg" aria-labelledby="dName">
+  <div class="dinner">
+    <div class="dhead">
+      <div><p class="trade" id="dTrade"></p><h2 id="dName" class="wname" style="font-size:24px"></h2></div>
+      <button class="btn small" type="button" data-action="close">✕</button>
+    </div>
+    <div id="pBody"></div>
+
+    <form id="hireForm" class="hirebox" novalidate>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <h3 style="margin:0">Book Service</h3>
+        <span class="chip good" id="hBookingBadge">⚡ Instant Arrival Available</span>
+      </div>
+
+      <div class="form">
+        <div class="field full">
+          <label for="hBookingType">Service Speed</label>
+          <select id="hBookingType">
+            <option value="instant">⚡ Instant SOS Arrival (Next 15-30 Minutes)</option>
+            <option value="standard">📅 Scheduled Appointment (Pick Date Below)</option>
+          </select>
+        </div>
+        <div class="field"><label for="hName">Your Name</label><input type="text" id="hName" maxlength="60" autocomplete="name"></div>
+        <div class="field"><label for="hPhone">Contact Mobile Number</label><input type="tel" id="hPhone" inputmode="numeric" maxlength="14" autocomplete="tel"></div>
+        <div class="field full"><label for="hArea">Service Location / Address</label><input type="text" id="hArea" maxlength="100" placeholder="House/Flat No., Landmark, Locality"></div>
+        <div class="field full"><label for="hWork">Problem Description</label><textarea id="hWork" maxlength="400" placeholder="e.g. Bike puncture repair, electric spark in switchboard, water leak under kitchen sink."></textarea></div>
+        <div class="field"><label for="hDate">Service Date</label><input type="date" id="hDate"></div>
+        <div class="field"><label for="hDays">Duration (Days)</label><input type="number" id="hDays" min="1" max="90" value="1" inputmode="numeric"></div>
+        <p class="note full">Payment is made directly to the technician once work is inspected and finished.</p>
+        <div class="full actions">
+          <button class="btn primary" id="hSend" type="submit">Confirm &amp; Call Worker</button>
+          <span class="msg" id="hireMsg" role="status"></span>
+        </div>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<!-- CANCEL REQUEST DIALOG -->
+<dialog id="cancelDlg" aria-labelledby="cTitle">
+  <div class="dinner">
+    <div class="dhead">
+      <div><p class="trade">Manage Booking</p><h2 id="cTitle" class="wname" style="font-size:22px">Cancel this booking?</h2></div>
+      <button class="btn small" type="button" data-action="close-cancel">✕</button>
+    </div>
+    <form id="cancelForm" class="form" novalidate>
+      <div class="field full">
+        <label for="cReason">Reason for Cancellation</label>
+        <input type="text" id="cReason" maxlength="200" placeholder="e.g. Issue resolved, plans changed, technician delayed">
+      </div>
+      <div class="full actions">
+        <button class="btn danger" id="cConfirm" type="submit">Yes, Cancel Booking</button>
+        <button class="btn" type="button" data-action="close-cancel">Keep Booking</button>
+        <span class="msg" id="cancelMsg" role="status"></span>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<!-- REVIEW & RATING DIALOG -->
+<dialog id="reviewDlg" aria-labelledby="rTitle">
+  <div class="dinner">
+    <div class="dhead">
+      <div><p class="trade">Service Completed</p><h2 id="rTitle" class="wname" style="font-size:22px">Rate this Technician</h2></div>
+      <button class="btn small" type="button" data-action="close-review">✕</button>
+    </div>
+    <form id="reviewForm" class="form" novalidate>
+      <div class="field full">
+        <label for="rStars">Rating (1 to 5 Stars)</label>
+        <select id="rStars">
+          <option value="5">★★★★★ - Excellent (5/5)</option>
+          <option value="4">★★★★☆ - Very Good (4/5)</option>
+          <option value="3">★★★☆☆ - Average (3/5)</option>
+          <option value="2">★★☆☆☆ - Poor (2/5)</option>
+          <option value="1">★☆☆☆☆ - Terrible (1/5)</option>
+        </select>
+      </div>
+      <div class="field full">
+        <label for="rText">Your Feedback</label>
+        <textarea id="rText" maxlength="300" placeholder="How was the service quality, punctuality, and behavior?"></textarea>
+      </div>
+      <div class="full actions">
+        <button class="btn primary" id="rSubmit" type="submit">Submit Review</button>
+        <span class="msg" id="reviewMsg" role="status"></span>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<!-- AUTH DIALOG -->
+<dialog id="authDlg" aria-labelledby="authTitle">
+  <div class="dinner">
+    <div class="dhead">
+      <div><p class="trade">Account</p><h2 id="authTitle" class="wname" style="font-size:22px">Sign In</h2></div>
+      <button class="btn small" type="button" data-action="close-auth">✕</button>
+    </div>
+    <form id="authForm" class="form" novalidate>
+      <div class="field full" id="aNameWrap" hidden><label for="aName">Full Name</label><input type="text" id="aName" maxlength="60" autocomplete="name" placeholder="Your name"></div>
+      <div class="field full"><label for="aPhone">10-Digit Mobile Number</label><input type="tel" id="aPhone" inputmode="numeric" maxlength="14" placeholder="e.g. 9876543210" autocomplete="tel"></div>
+      <div class="field full"><label for="aPass">Password</label><input type="password" id="aPass" placeholder="Password" autocomplete="current-password"></div>
+      <div class="full actions">
+        <button class="btn primary" id="aSubmit" type="submit">Sign In</button>
+        <button class="btn" id="aSwitch" type="button">Create New Account</button>
+        <span class="msg" id="authMsg" role="status"></span>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<div id="toast" aria-live="polite"><span id="toastText"></span></div>
+
+<script>
+(function(){
+'use strict';
+var TRADES=['Electrician','Mechanic','Plumber','AC & appliance repair','Carpenter','Painter','Cook','House cleaner','Mason / construction','Gardener','Welder / fabricator','Driver','Tailor','Security guard','Loader / helper','Other'];
+var SKILLS={skilled:'Skilled Specialist',semi:'Semi-skilled',unskilled:'Helper'};
+var EDU={none:'No formal schooling',p8:'Up to 8th',p10:'10th pass',p12:'12th pass',iti:'ITI / Diploma',grad:'Graduate',pg:'Post-graduate'};
+var EDU_RANK={none:0,p8:1,p10:2,p12:3,iti:3,grad:4,pg:5};
+var AVAIL={now:'Available right now',week:'Free from next week',wknd:'Weekends only',busy:'Busy right now'};
+var VIEWS=['find','join','requests','admin','api'];
+
+var S={
+  user:null, myWorker:null, workers:[], requests:[], adminWorkers:[],
+  f:{q:'',trade:'',skill:'',rate:'',sort:'rating',sos:false},
+  active:null, cancelReqId:null, reviewReqId:null, authMode:'login', formFilled:false, dirty:false, busy:false
+};
+
+function $(s){return document.querySelector(s);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function num(v){var n=Number(v);return isFinite(n)?n:0;}
+function rupee(n){n=num(n);return n>0?'₹'+n.toLocaleString('en-IN'):'Custom Quote';}
+function tradeLabel(w){return (w.trade==='Other'&&w.tradeOther)?w.tradeOther:(w.trade||'Technician');}
+function fmtDate(ts){try{return new Date(ts).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});}catch(e){return '';}}
+function today(){return new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);}
+
+var toastT;
+function toast(t){$('#toastText').textContent=t;$('#toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){$('#toast').classList.remove('on');},4000);}
+
+/* ---------- theme switcher ---------- */
+function updateThemeUI(t){
+  var isDark = t === 'dark';
+  $('#themeIcon').textContent = isDark ? '☀️' : '🌙';
+  $('#themeLabel').textContent = isDark ? 'Light Mode' : 'Dark Mode';
+}
+function initTheme(){
+  var cur = document.documentElement.getAttribute('data-theme') || 'light';
+  updateThemeUI(cur);
+}
+$('#themeToggle').addEventListener('click', function(){
+  var cur = document.documentElement.getAttribute('data-theme') || 'light';
+  var next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('kaamsetu_theme', next);
+  updateThemeUI(next);
+  toast(next === 'dark' ? 'Dark mode enabled' : 'Light mode enabled');
+});
+initTheme();
+
+async function api(url,opts){
+  opts=opts||{};
+  opts.headers=Object.assign({'Content-Type':'application/json'},opts.headers||{});
+  var token=localStorage.getItem('kaamsetu_token');
+  if(token){opts.headers['Authorization']='Bearer '+token;}
+  var res=await fetch(url,opts);
+  var data=await res.json().catch(function(){return {};});
+  if(!res.ok)throw new Error(data.error||'Request failed');
+  return data;
+}
+
+/* ---------- populate dropdowns ---------- */
+function fillSelect(sel,pairs){sel.innerHTML=pairs.map(function(p){return '<option value="'+esc(p[0])+'">'+esc(p[1])+'</option>';}).join('');}
+fillSelect($('#jTrade'),TRADES.map(function(t){return [t,t];}));
+fillSelect($('#jEdu'),Object.keys(EDU).map(function(k){return [k,EDU[k]];}));
+$('#fTrade').innerHTML='<option value="">All trades</option>'+TRADES.map(function(t){return '<option value="'+esc(t)+'">'+esc(t)+'</option>';}).join('');
+$('#hDate').min=today();$('#hDate').value=today();
+
+/* ---------- routing ---------- */
+function route(){
+  var h=location.hash.replace('#','');
+  if(VIEWS.indexOf(h)<0)h='find';
+  if(h==='admin'&&(!S.user||!S.user.is_admin))h='find';
+  VIEWS.forEach(function(v){
+    var el=$('#view-'+v);
+    if(el)el.hidden=(v!==h);
+    var t=$('#tab-'+v);
+    if(t){
+      t.classList.toggle('on',v===h);
+      if(v===h)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current');
+    }
+  });
+}
+window.addEventListener('hashchange',route);
+
+/* ---------- auth & profile bar ---------- */
+function renderAuthBar(){
+  var bar=$('#authBar');
+  $('#tab-admin').hidden=!(S.user&&S.user.is_admin);
+  if(S.user){
+    bar.innerHTML='<span class="mono" style="font-weight:600">'+esc(S.user.name)+(S.user.is_admin?' <span class="chip good">Admin</span>':'')+'</span>'+
+      '<button class="btn small" type="button" data-action="logout">Sign out</button>';
+  }else{
+    bar.innerHTML='<button class="btn primary small" type="button" data-action="open-auth">Sign In / Register</button>';
+  }
+}
+
+function openAuth(mode){
+  S.authMode=mode||'login';
+  var isReg=S.authMode==='register';
+  $('#authTitle').textContent=isReg?'Create Account':'Sign In';
+  $('#aNameWrap').hidden=!isReg;
+  $('#aSubmit').textContent=isReg?'Register':'Sign In';
+  $('#aSwitch').textContent=isReg?'Already have an account? Sign In':'Create New Account';
+  $('#authMsg').textContent='';$('#authMsg').className='msg';
+  var d=$('#authDlg');if(!d.open)d.showModal();
+}
+
+$('#aSwitch').addEventListener('click',function(){openAuth(S.authMode==='login'?'register':'login');});
+$('#authForm').addEventListener('submit',async function(e){
+  e.preventDefault();
+  var m=$('#authMsg');m.className='msg';m.textContent='';
+  var isReg=S.authMode==='register';
+  var payload={phone:$('#aPhone').value,password:$('#aPass').value};
+  if(isReg)payload.name=$('#aName').value;
+  try{
+    var res=await api(isReg?'/api/register':'/api/login',{method:'POST',body:JSON.stringify(payload)});
+    if(res.token)localStorage.setItem('kaamsetu_token',res.token);
+    $('#authDlg').close();
+    $('#authForm').reset();
+    toast(isReg?'Account created successfully':'Signed in successfully');
+    await refreshAll();
+  }catch(err){m.className='msg err';m.textContent=err.message;}
+});
+
+/* ---------- cards & list ---------- */
+function match(w){
+  var f=S.f;
+  if(f.q){var hay=(w.name+' '+(w.area||'')+' '+tradeLabel(w)+' '+(w.about||'')+' '+(w.credential||'')).toLowerCase();if(hay.indexOf(f.q)<0)return false;}
+  if(f.trade&&w.trade!==f.trade)return false;
+  if(f.skill&&w.skill!==f.skill)return false;
+  if(f.rate&&num(w.rate)>Number(f.rate))return false;
+  if(f.sos&&!w.emergencyService)return false;
+  return true;
+}
+
+function sorter(a,b){
+  var s=S.f.sort;
+  if(s==='rating')return num(b.rating)-num(a.rating);
+  if(s==='rate-asc')return num(a.rate)-num(b.rate);
+  if(s==='rate-desc')return num(b.rate)-num(a.rate);
+  return num(b.experience)-num(a.experience);
+}
+
+function cardHtml(w){
+  var exp=num(w.experience);
+  return '<article class="card">'+
+    '<div class="card-top">'+
+      '<span class="trade">'+esc(tradeLabel(w))+'</span>'+
+      (w.emergencyService?'<span class="chip sos">⚡ 15m SOS</span>':'')+
+      '<span class="avail now"><i></i>Available</span>'+
+    '</div>'+
+    '<div>'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">'+
+        '<h3 class="wname">'+esc(w.name)+'</h3>'+
+        '<span class="rating-pill">★ '+w.rating+'</span>'+
+      '</div>'+
+      '<p class="where">'+esc(w.area||'Area not given')+' · '+exp+(exp===1?' yr':' yrs')+' exp</p>'+
+    '</div>'+
+    '<dl class="facts">'+
+      '<dt>Tools</dt><dd>'+(w.tools?'Carries full toolkit 🧰':'Standard tools')+'</dd>'+
+      '<dt>Cert</dt><dd>'+(w.credential?esc(w.credential):'Verified Experience')+'</dd>'+
+    '</dl>'+
+    (w.about?'<p class="about">'+esc(w.about)+'</p>':'')+
+    '<div class="card-foot">'+
+      '<span class="rate">'+rupee(w.rate)+'<small> / day</small></span>'+
+      '<button class="btn primary small" type="button" data-action="open" data-id="'+esc(w.id)+'">Instant Book</button>'+
+    '</div>'+
+  '</article>';
+}
+
+function renderList(){
+  var list=S.workers.filter(match).sort(sorter);
+  $('#count').textContent=list.length+(list.length===1?' technician listed':' technicians listed');
+
+  if(list.length > 0){
+    $('#grid').innerHTML = list.map(cardHtml).join('');
+    $('#status').textContent = '';
+  }else{
+    $('#grid').innerHTML = '<div class="empty-box">'+
+      '<div class="empty-icon">🛠️</div>'+
+      '<h3>No Technicians Listed Yet</h3>'+
+      '<p>You have a clean slate! Add your first technician or service provider now.</p>'+
+      '<a href="#join" class="btn primary">＋ Add First Worker Profile</a>'+
+    '</div>';
+    $('#status').textContent = 'Ready for new entries.';
+  }
+
+  // Sync category cards highlight
+  var catCards=document.querySelectorAll('.cat-card');
+  for(var i=0;i<catCards.length;i++){
+    catCards[i].classList.toggle('active',catCards[i].getAttribute('data-trade')===S.f.trade);
+  }
+}
+
+function readFilters(){
+  S.f.q=$('#fQ').value.trim().toLowerCase();
+  S.f.trade=$('#fTrade').value;
+  S.f.skill=$('#fSkill').value;
+  S.f.rate=$('#fRate').value;
+  S.f.sort=$('#fSort').value;
+  S.f.sos=$('#fSos').checked;
+  renderList();
+}
+$('#filters').addEventListener('input',readFilters);
+$('#filters').addEventListener('change',readFilters);
+
+// Category click handler
+$('#catGrid').addEventListener('click',function(e){
+  var card=e.target.closest('.cat-card');
+  if(!card)return;
+  var tr=card.getAttribute('data-trade');
+  if(S.f.trade===tr){S.f.trade='';$('#fTrade').value='';}
+  else{S.f.trade=tr;$('#fTrade').value=tr;}
+  readFilters();
+});
+
+/* ---------- profile & hire dialog ---------- */
+function openProfile(id){
+  var w=S.workers.filter(function(x){return x.id===id;})[0];if(!w)return;
+  S.active=w;
+  $('#dTrade').textContent=tradeLabel(w);
+  $('#dName').innerHTML=esc(w.name)+'<span class="rating-pill" style="margin-left:8px">★ '+w.rating+'</span>';
+
+  var phoneInfo=w.phone?'<a href="tel:'+esc(w.phone)+'" class="mono" style="color:var(--accent);font-weight:700">📞 '+esc(w.phone)+'</a>':'Shared immediately upon booking confirmation';
+  $('#pBody').innerHTML=
+    '<p class="where">'+esc(w.area||'Area not given')+' · '+num(w.experience)+' years of professional experience</p>'+
+    '<dl class="facts" style="margin-top:12px">'+
+      '<dt>Skill Level</dt><dd>'+esc(SKILLS[w.skill]||w.skill)+'</dd>'+
+      '<dt>Education</dt><dd>'+esc(EDU[w.education]||'Practical training')+'</dd>'+
+      '<dt>Tools</dt><dd>'+(w.tools?'Carries professional equipment 🧰':'Standard tools')+'</dd>'+
+      '<dt>Rate</dt><dd class="mono" style="font-weight:700;color:var(--accent)">'+rupee(w.rate)+' / day</dd>'+
+      '<dt>Contact</dt><dd>'+phoneInfo+'</dd>'+
+    '</dl>'+
+    (w.about?'<p style="margin-top:12px;color:var(--muted)">'+esc(w.about)+'</p>':'');
+
+  $('#hName').value=S.user?S.user.name:'';
+  $('#hPhone').value=S.user?S.user.phone:'';
+  $('#hWork').value='';$('#hDays').value='1';$('#hDate').value=today();
+  var m=$('#hireMsg');m.className='msg';m.textContent='';
+
+  var blocked='';
+  if(!S.user){
+    blocked='Please sign in to send a booking request. ';
+  }else if(String(S.user.id)===String(w.id)){
+    blocked='You cannot book yourself.';
+  }
+  $('#hSend').disabled=!!blocked;
+  if(blocked){
+    m.className='msg err';
+    m.innerHTML=blocked+(S.user?'':'<button class="btn small primary" type="button" onclick="document.getElementById(\'dlg\').close();openAuth(\'login\')">Sign In Now</button>');
+  }
+  var d=$('#dlg');if(!d.open)d.showModal();
+}
+
+$('#hireForm').addEventListener('submit',async function(e){
+  e.preventDefault();
+  var w=S.active,m=$('#hireMsg');if(!w||S.busy)return;
+  S.busy=true;$('#hSend').disabled=true;m.className='msg';m.textContent='Placing booking…';
+  try{
+    await api('/api/requests',{method:'POST',body:JSON.stringify({
+      workerId:w.id,
+      customerName:$('#hName').value,
+      customerPhone:$('#hPhone').value,
+      area:$('#hArea').value,
+      details:$('#hWork').value,
+      startDate:$('#hDate').value,
+      bookingType:$('#hBookingType').value,
+      days:$('#hDays').value
+    })});
+    m.className='msg ok';
+    m.textContent='Booking created! Track live status under My Bookings.';
+    toast('Booking sent to '+w.name);
+    setTimeout(function(){$('#dlg').close();location.hash='#requests';},1200);
+    await loadRequests();
+  }catch(err){
+    m.className='msg err';m.textContent=err.message;
+    $('#hSend').disabled=false;
+  }
+  S.busy=false;
+});
+
+/* ---------- worker join / edit ---------- */
+$('#jTrade').addEventListener('change',function(){$('#jTradeOtherWrap').hidden=($('#jTrade').value!=='Other');});
+$('#joinForm').addEventListener('input',function(){S.dirty=true;});
+
+function fillJoin(w){
+  $('#jName').value=w.name||'';$('#jPhone').value=w.phone||'';$('#jTrade').value=w.trade||TRADES[0];
+  $('#jTradeOther').value=w.tradeOther||'';$('#jTradeOtherWrap').hidden=($('#jTrade').value!=='Other');
+  $('#jArea').value=w.area||'';$('#jExp').value=w.experience==null?'':w.experience;
+  var r=document.querySelectorAll('input[name=skill]');for(var i=0;i<r.length;i++){r[i].checked=(r[i].value===w.skill);}
+  $('#jEdu').value=w.education||'none';$('#jRate').value=w.rate||'';$('#jCred').value=w.credential||'';
+  $('#jShowCert').checked=!!w.showCert;$('#jTools').checked=!!w.tools;$('#jEmergency').checked=!!w.emergencyService;
+  $('#jAvail').value=w.avail||'now';$('#jAbout').value=w.about||'';
+}
+
+function syncJoin(){
+  var w=S.myWorker;
+  $('#joinTitle').textContent=w?'Manage Your Worker Profile':'Add Your Technician / Worker Profile';
+  $('#jSave').textContent=w?'Save Profile Changes':'Publish Worker Profile';
+  $('#workerControls').hidden=!w;
+
+  var banner=$('#workerStatusBanner');
+  if(!S.user){
+    banner.hidden=false;banner.className='status-banner warn';
+    banner.innerHTML='Sign in or <a href="javascript:void(0)" onclick="openAuth(\'register\')" style="font-weight:700;text-decoration:underline">register an account</a> first to publish your worker profile.';
+    $('#jSave').disabled=true;
+    return;
+  }
+  $('#jSave').disabled=false;
+  if(!w){
+    banner.hidden=true;
+    if(!S.formFilled&&!S.dirty){
+      $('#jName').value=S.user.name||'';
+      $('#jPhone').value=S.user.phone||'';
+      S.formFilled=true;
+    }
+    return;
+  }
+
+  if(!S.formFilled&&!S.dirty){fillJoin(w);S.formFilled=true;}
+
+  banner.hidden=false;
+  if(!w.isActive){
+    banner.className='status-banner warn';
+    banner.innerHTML='<b>Profile Paused:</b> You are hidden from customer search. Click Reactivate below to start receiving jobs again.';
+  }else{
+    banner.className='status-banner good';
+    banner.innerHTML='<b>Live on Board:</b> Your technician card is visible to customers on the Find Services directory.';
+  }
+
+  var toggleBtn=$('#jToggleActive');
+  if(w.isActive){
+    toggleBtn.textContent='Pause Profile';
+    toggleBtn.className='btn warn';
+  }else{
+    toggleBtn.textContent='Reactivate Profile';
+    toggleBtn.className='btn primary';
+  }
+}
+
+$('#joinForm').addEventListener('submit',async function(e){
+  e.preventDefault();
+  var m=$('#joinMsg');if(S.busy)return;
+  var sk=document.querySelector('input[name=skill]:checked');
+  S.busy=true;$('#jSave').disabled=true;m.className='msg';m.textContent='Publishing…';
+  try{
+    var res=await api('/api/workers/me',{method:'POST',body:JSON.stringify({
+      name:$('#jName').value,phone:$('#jPhone').value,trade:$('#jTrade').value,
+      tradeOther:$('#jTradeOther').value,area:$('#jArea').value,experience:$('#jExp').value,
+      skill:sk?sk.value:'skilled',education:$('#jEdu').value,rate:$('#jRate').value,
+      credential:$('#jCred').value,showCert:$('#jShowCert').checked,tools:$('#jTools').checked,
+      emergencyService:$('#jEmergency').checked,avail:$('#jAvail').value,about:$('#jAbout').value
+    })});
+    S.myWorker=res.worker;S.dirty=false;S.formFilled=true;
+    m.className='msg ok';
+    m.textContent='Worker profile published and live on board!';
+    toast('Profile published!');
+    await refreshAll();
+    setTimeout(function(){location.hash='#find';},1200);
+  }catch(err){m.className='msg err';m.textContent=err.message;}
+  S.busy=false;$('#jSave').disabled=false;
+});
+
+$('#jToggleActive').addEventListener('click',async function(){
+  if(!S.myWorker||S.busy)return;
+  var nextState=!S.myWorker.isActive;
+  try{
+    var res=await api('/api/workers/me/status',{method:'POST',body:JSON.stringify({isActive:nextState})});
+    S.myWorker=res.worker;
+    toast(nextState?'Profile activated':'Profile paused');
+    await refreshAll();
+  }catch(err){toast(err.message);}
+});
+
+$('#jDelete').addEventListener('click',async function(){
+  if(!confirm('Permanently delete your worker profile?'))return;
+  try{
+    await api('/api/workers/me',{method:'DELETE'});
+    S.myWorker=null;S.formFilled=false;S.dirty=false;
+    $('#joinForm').reset();$('#joinMsg').textContent='';
+    toast('Worker profile deleted');
+    await refreshAll();
+  }catch(err){toast(err.message);}
+});
+
+/* ---------- bookings & requests ---------- */
+function statusChip(s){
+  var c=s==='accepted'?'good':(s==='completed'?'good':(s==='pending'?'warn':'bad'));
+  var txt=s==='accepted'?'Accepted & In Progress':(s==='completed'?'Job Completed':(s==='pending'?'Pending Confirmation':s));
+  return '<span class="chip '+c+'">'+esc(txt)+'</span>';
+}
+
+function reqHtml(r,mode){
+  var who=mode==='in'?r.customerName:r.workerName;
+  var isEmergency=r.bookingType==='instant';
+
+  var h='<article class="req">'+
+    '<div class="req-h">'+
+      '<div><b>'+esc(who)+'</b> '+(isEmergency?'<span class="chip sos">⚡ 15m SOS</span>':'')+'</div>'+
+      statusChip(r.status)+
+    '</div>'+
+    '<p>'+esc(r.details)+'</p>'+
+    '<p class="meta">Location: '+esc(r.area)+' · Date: '+esc(r.startDate)+' · Sent: '+esc(fmtDate(r.createdAt))+'</p>';
+
+  if(r.status==='cancelled'&&r.cancelReason){
+    h+='<p class="meta" style="color:var(--bad)">Cancellation reason: '+esc(r.cancelReason)+'</p>';
+  }
+
+  // Incoming (I am the technician)
+  if(mode==='in'){
+    if(r.customerPhone)h+='<p class="meta">Customer Mobile: <a href="tel:'+esc(r.customerPhone)+'" class="mono" style="font-weight:700;color:var(--accent)">📞 '+esc(r.customerPhone)+'</a></p>';
+    if(r.status==='pending'){
+      h+='<div class="actions">'+
+        '<button class="btn primary small" type="button" data-action="status" data-id="'+esc(r.id)+'" data-status="accepted">Accept &amp; Call</button>'+
+        '<button class="btn small" type="button" data-action="status" data-id="'+esc(r.id)+'" data-status="declined">Decline</button>'+
+      '</div>';
+    }else if(r.status==='accepted'){
+      h+='<div class="actions">'+
+        '<button class="btn primary small" type="button" data-action="status" data-id="'+esc(r.id)+'" data-status="completed">Mark Job Completed</button>'+
+      '</div>';
+    }
+  }else{
+    // Outgoing (I am the customer)
+    if(r.status==='accepted'&&r.workerPhone){
+      h+='<div class="status-banner good" style="margin:0">'+
+        'Technician Accepted! Call directly: <a href="tel:'+esc(r.workerPhone)+'" style="font-weight:800;color:var(--good);text-decoration:underline">📞 '+esc(r.workerPhone)+'</a>'+
+      '</div>';
+    }
+    if(r.status==='pending'||r.status==='accepted'){
+      h+='<div class="actions">'+
+        (r.status==='accepted'?'<button class="btn primary small" type="button" data-action="status" data-id="'+esc(r.id)+'" data-status="completed">Job Finished</button>':'')+
+        '<button class="btn danger small" type="button" data-action="open-cancel" data-id="'+esc(r.id)+'">Cancel Booking</button>'+
+      '</div>';
+    }else if(r.status==='completed'){
+      if(r.rating>0){
+        h+='<p class="meta" style="color:var(--good)">You rated: ★ '+r.rating+'/5 - "'+esc(r.reviewText)+'"</p>';
+      }else{
+        h+='<div class="actions"><button class="btn primary small" type="button" data-action="open-review" data-id="'+esc(r.id)+'">★ Leave Rating &amp; Review</button></div>';
+      }
+    }
+  }
+  return h+'</article>';
+}
+
+function renderRequests(){
+  var box=$('#reqBody');
+  if(!S.user){box.innerHTML='<p class="empty-box"><span class="empty-icon">🔒</span><span>Please sign in to view your bookings and inbox.</span></p>';return;}
+  var myUid=String(S.user.id);
+  var inc=S.requests.filter(function(r){return r.workerId===myUid;});
+  var out=S.requests.filter(function(r){return r.customerId===myUid;});
+
+  var h='<div class="sec"><h2>Jobs Requested From You (Technician Inbox)</h2><div class="rlist">';
+  if(!S.myWorker)h+='<p class="empty-box" style="padding:24px"><span class="empty-icon">🛠️</span><span>You do not have a worker profile yet. <a href="#join" style="text-decoration:underline;font-weight:700">Add one now</a> to receive customer bookings.</span></p>';
+  else if(!inc.length)h+='<p class="empty-box" style="padding:24px"><span class="empty-icon">📬</span><span>No incoming job requests yet.</span></p>';
+  else h+=inc.map(function(r){return reqHtml(r,'in');}).join('');
+
+  h+='</div></div><div class="sec"><h2>Services You Booked (Customer Dashboard)</h2><div class="rlist">';
+  if(!out.length)h+='<p class="empty-box" style="padding:24px"><span class="empty-icon">🛒</span><span>No active bookings yet. <a href="#find" style="text-decoration:underline;font-weight:700">Find a technician</a> to book.</span></p>';
+  else h+=out.map(function(r){return reqHtml(r,'out');}).join('');
+  h+='</div></div>';
+  box.innerHTML=h;
+}
+
+function openCancelModal(reqId){
+  S.cancelReqId=reqId;
+  $('#cReason').value='';$('#cancelMsg').textContent='';
+  $('#cancelDlg').showModal();
+}
+
+$('#cancelForm').addEventListener('submit',async function(e){
+  e.preventDefault();
+  if(!S.cancelReqId||S.busy)return;
+  S.busy=true;$('#cConfirm').disabled=true;
+  try{
+    await api('/api/requests/'+S.cancelReqId+'/status',{method:'POST',body:JSON.stringify({
+      status:'cancelled',reason:$('#cReason').value
+    })});
+    $('#cancelDlg').close();
+    toast('Booking cancelled');
+    await loadRequests();
+  }catch(err){$('#cancelMsg').className='msg err';$('#cancelMsg').textContent=err.message;}
+  S.busy=false;$('#cConfirm').disabled=false;
+});
+
+function openReviewModal(reqId){
+  S.reviewReqId=reqId;
+  $('#rStars').value='5';$('#rText').value='';$('#reviewMsg').textContent='';
+  $('#reviewDlg').showModal();
+}
+
+$('#reviewForm').addEventListener('submit',async function(e){
+  e.preventDefault();
+  if(!S.reviewReqId||S.busy)return;
+  S.busy=true;$('#rSubmit').disabled=true;
+  try{
+    await api('/api/requests/'+S.reviewReqId+'/review',{method:'POST',body:JSON.stringify({
+      rating:Number($('#rStars').value),review:$('#rText').value
+    })});
+    $('#reviewDlg').close();
+    toast('Thank you for rating!');
+    await refreshAll();
+  }catch(err){$('#reviewMsg').className='msg err';$('#reviewMsg').textContent=err.message;}
+  S.busy=false;$('#rSubmit').disabled=false;
+});
+
+/* ---------- admin moderation ---------- */
+function renderAdmin(){
+  var box=$('#adminList');
+  if(!S.user||!S.user.is_admin){box.innerHTML='';return;}
+  if(!S.adminWorkers.length){box.innerHTML='<p class="empty-box"><span class="empty-icon">📋</span><span>No worker profiles registered yet.</span></p>';return;}
+  box.innerHTML=S.adminWorkers.map(function(w){
+    var stChip=w.approvalStatus==='approved'?'<span class="chip good">Approved</span>':
+      (w.approvalStatus==='rejected'?'<span class="chip bad">Rejected</span>':'<span class="chip warn">Pending Verification</span>');
+    var actChip=w.isActive?'<span class="chip good">Active</span>':'<span class="chip">Paused</span>';
+    return '<article class="req">'+
+      '<div class="req-h"><b>'+esc(w.name)+' · '+esc(tradeLabel(w))+'</b><div class="actions">'+stChip+actChip+'</div></div>'+
+      '<p class="meta">Phone: '+esc(w.phone)+' · Area: '+esc(w.area)+' · Exp: '+num(w.experience)+' yrs · Rate: '+rupee(w.rate)+'/day</p>'+
+      '<p class="meta">Certificate: '+(w.credential?esc(w.credential):'None')+' · Rating: ★ '+w.rating+'</p>'+
+      (w.about?'<p>'+esc(w.about)+'</p>':'')+
+      '<div class="actions" style="margin-top:6px">'+
+        '<button class="btn primary small" type="button" data-action="admin-review" data-id="'+esc(w.id)+'" data-decision="approved" data-verified="1">Approve &amp; Verify</button>'+
+        '<button class="btn small" type="button" data-action="admin-review" data-id="'+esc(w.id)+'" data-decision="approved" data-verified="0">Approve (Standard)</button>'+
+        '<button class="btn danger small" type="button" data-action="admin-review" data-id="'+esc(w.id)+'" data-decision="rejected" data-verified="0">Reject</button>'+
+      '</div>'+
+    '</article>';
+  }).join('');
+}
+
+/* ---------- global click delegation ---------- */
+document.addEventListener('click',async function(e){
+  var t=e.target;
+  if(t===$('#dlg')){$('#dlg').close();return;}
+  if(t===$('#authDlg')){$('#authDlg').close();return;}
+  if(t===$('#cancelDlg')){$('#cancelDlg').close();return;}
+  if(t===$('#reviewDlg')){$('#reviewDlg').close();return;}
+
+  var b=t.closest?t.closest('[data-action]'):null;if(!b)return;
+  var a=b.getAttribute('data-action');
+
+  if(a==='open')openProfile(b.getAttribute('data-id'));
+  else if(a==='close')$('#dlg').close();
+  else if(a==='open-auth')openAuth('login');
+  else if(a==='close-auth')$('#authDlg').close();
+  else if(a==='open-cancel')openCancelModal(b.getAttribute('data-id'));
+  else if(a==='close-cancel')$('#cancelDlg').close();
+  else if(a==='open-review')openReviewModal(b.getAttribute('data-id'));
+  else if(a==='close-review')$('#reviewDlg').close();
+  else if(a==='logout'){
+    await api('/api/logout',{method:'POST'});
+    localStorage.removeItem('kaamsetu_token');
+    S.formFilled=false;S.dirty=false;toast('Signed out');await refreshAll();
+  }
+  else if(a==='status'){
+    b.disabled=true;
+    try{
+      await api('/api/requests/'+b.getAttribute('data-id')+'/status',{method:'POST',body:JSON.stringify({status:b.getAttribute('data-status')})});
+      toast('Status updated');await loadRequests();
+    }catch(err){toast(err.message);b.disabled=false;}
+  }
+  else if(a==='admin-review'){
+    b.disabled=true;
+    try{
+      await api('/api/admin/workers/'+b.getAttribute('data-id')+'/review',{method:'POST',body:JSON.stringify({
+        decision:b.getAttribute('data-decision'),verified:b.getAttribute('data-verified')==='1'
+      })});
+      toast('Worker updated');await refreshAll();
+    }catch(err){toast(err.message);b.disabled=false;}
+  }
+});
+
+/* ---------- data refresh ---------- */
+async function loadRequests(){
+  if(!S.user){S.requests=[];renderRequests();return;}
+  S.requests=await api('/api/requests');
+  renderRequests();
+}
+
+async function loadStats(){
+  try{
+    var st=await api('/api/stats');
+    $('#statWorkers').textContent=st.activeWorkers;
+    $('#statBookings').textContent=st.totalBookings;
+  }catch(e){}
+}
+
+async function refreshAll(){
+  var me=await api('/api/me');
+  S.user=me.user;S.myWorker=me.worker;
+  renderAuthBar();
+  route();
+  S.workers=await api('/api/workers');
+  renderList();
+  syncJoin();
+  await loadRequests();
+  await loadStats();
+  if(S.user&&S.user.is_admin){
+    S.adminWorkers=await api('/api/admin/workers');
+    renderAdmin();
+  }
+}
+
+route();
+refreshAll();
+})();
+</script>
+</body>
+</html>
