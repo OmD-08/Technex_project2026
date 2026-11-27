@@ -1,4 +1,4 @@
-# ⚡ KaamSetu - Blinkit for On-Demand Home Handymen & Mechanics
+# ⚡ KaamSetu -  for On-Demand Home Handymen & Mechanics
 
 > Instant doorstep repair & service platform: Book verified Mechanics, Electricians, Plumbers, AC technicians, and Handymen with 15–30 min emergency arrival or scheduled appointments.
 
@@ -6,7 +6,7 @@
 
 ## 🚀 Key Features
 
-1. **Blinkit-Speed Instant Service (⚡ 15-30 Min Arrival)**
+1. **Instant Service (⚡ 15-30 Min Arrival)**
    - Emergency road-side breakdown or home repair toggle.
    - Quick category grid with single-click filtering (Electrician, Mechanic, Plumber, AC Repair, Carpenter, Cleaner, Cook, Painter).
 
