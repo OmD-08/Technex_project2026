@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  LayoutDashboard, Pill, Users, CalendarClock, HeartPulse, Utensils,
+  LayoutDashboard, Pill, Users, CalendarClock, Utensils,
   ShieldAlert, FolderLock, Activity, FileBarChart2, Lock,
   Sun, Moon, UserCircle2, Menu, X, ArrowLeft, LogIn
 } from 'lucide-react';
@@ -12,7 +12,6 @@ import DashboardTab from './components/DashboardTab';
 import MedicationsTab from './components/MedicationsTab';
 import DutiesTab from './components/DutiesTab';
 import RoutinesTab from './components/RoutinesTab';
-import VitalsTab from './components/VitalsTab';
 import HealthPlanTab from './components/HealthPlanTab';
 import EmergencyTab from './components/EmergencyTab';
 import DocumentsTab from './components/DocumentsTab';
@@ -100,7 +99,6 @@ export default function App() {
     {
       label: 'Health & Safety',
       items: [
-        { id: 'vitals', label: t.nav.vitals, icon: HeartPulse },
         { id: 'health', label: t.nav.health, icon: Utensils },
         { id: 'emergency', label: t.nav.emergency, icon: ShieldAlert, badge: counters.activeSOS || null, danger: Boolean(counters.activeSOS) },
         { id: 'documents', label: t.nav.documents, icon: FolderLock },
@@ -295,9 +293,6 @@ export default function App() {
           )}
           {activeTab === 'routines' && (
             <RoutinesTab members={members} lang={lang} onDataChanged={refreshCore} notify={notify} />
-          )}
-          {activeTab === 'vitals' && (
-            <VitalsTab onDataChanged={refreshCore} notify={notify} />
           )}
           {activeTab === 'health' && (
             <HealthPlanTab onDataChanged={refreshCore} notify={notify} />

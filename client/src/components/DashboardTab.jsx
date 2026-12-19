@@ -23,6 +23,9 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
   const [showDoctorEdit, setShowDoctorEdit] = useState(false);
   const [savingDoctor, setSavingDoctor] = useState(false);
   const [doctorForm, setDoctorForm] = useState({ name: '', phone: '', hospital: '' });
+  const [showQuickVital, setShowQuickVital] = useState(false);
+  const [savingVital, setSavingVital] = useState(false);
+  const [quickVital, setQuickVital] = useState({ systolic: '', diastolic: '', bloodSugar: '', weight: '', heartRate: '', spo2: '' });
   const [newMed, setNewMed] = useState({
     name: '',
     dosage: '',
@@ -176,6 +179,34 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
       hospital: elder?.primaryDoctor?.hospital || '',
     });
     setShowDoctorEdit((v) => !v);
+  }
+
+  async function handleQuickVitalSave(e) {
+    e.preventDefault();
+    if (!quickVital.systolic && !quickVital.bloodSugar && !quickVital.weight) return;
+    setSavingVital(true);
+    try {
+      await apiRequest('/api/vitals', {
+        method: 'POST',
+        body: {
+          recordedAt: new Date().toISOString().split('T')[0],
+          systolic: quickVital.systolic || latestVital?.systolic,
+          diastolic: quickVital.diastolic || latestVital?.diastolic,
+          bloodSugar: quickVital.bloodSugar || latestVital?.bloodSugar,
+          weight: quickVital.weight || latestVital?.weight,
+          heartRate: quickVital.heartRate || latestVital?.heartRate || 72,
+          spo2: quickVital.spo2 || latestVital?.spo2 || 98,
+        },
+      });
+      setQuickVital({ systolic: '', diastolic: '', bloodSugar: '', weight: '', heartRate: '', spo2: '' });
+      setShowQuickVital(false);
+      if (onDataChanged) await onDataChanged();
+      notify?.('Saved new BP & glucose reading');
+    } catch (err) {
+      notify?.(err.message);
+    } finally {
+      setSavingVital(false);
+    }
   }
 
   function openDeviceCalendar() {
@@ -502,15 +533,31 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
             </h2>
           </div>
           <div className="row-actions">
-            <button type="button" className="btn btn-primary" onClick={() => onNavigate('vitals')}>
-              <Plus size={16} /> Log New Reading
+            <button type="button" className="btn btn-primary" onClick={() => setShowQuickVital((v) => !v)}>
+              <Plus size={16} /> {showQuickVital ? 'Close Form' : 'Log New Reading'}
             </button>
           </div>
         </div>
 
+        {showQuickVital && (
+          <form className="card" onSubmit={handleQuickVitalSave} style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <strong style={{ fontSize: '1.05rem' }}>Log New BP & Glucose Reading</strong>
+            <div className="form-grid">
+              <div className="field"><label>Systolic BP</label><input className="input" type="number" placeholder="128" value={quickVital.systolic} onChange={(e) => setQuickVital({ ...quickVital, systolic: e.target.value })} /></div>
+              <div className="field"><label>Diastolic BP</label><input className="input" type="number" placeholder="80" value={quickVital.diastolic} onChange={(e) => setQuickVital({ ...quickVital, diastolic: e.target.value })} /></div>
+              <div className="field"><label>Blood Sugar (mg/dL)</label><input className="input" type="number" placeholder="118" value={quickVital.bloodSugar} onChange={(e) => setQuickVital({ ...quickVital, bloodSugar: e.target.value })} /></div>
+              <div className="field"><label>Weight (kg)</label><input className="input" type="number" step="0.1" placeholder="62.5" value={quickVital.weight} onChange={(e) => setQuickVital({ ...quickVital, weight: e.target.value })} /></div>
+            </div>
+            <div className="row-actions">
+              <button type="submit" className="btn btn-primary" disabled={savingVital}>{savingVital ? 'Saving...' : 'Save Reading'}</button>
+              <button type="button" className="btn btn-secondary" onClick={() => setShowQuickVital(false)}>Cancel</button>
+            </div>
+          </form>
+        )}
+
         <div className="meter-grid">
           {/* Blood Pressure Big Card */}
-          <div className="meter-card meter-bp" onClick={() => onNavigate('vitals')}>
+          <div className="meter-card meter-bp" onClick={() => setShowQuickVital(true)}>
             <div className="meter-card-top">
               <div className="meter-icon bp-icon">
                 <HeartPulse size={26} />
@@ -533,7 +580,7 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
           </div>
 
           {/* Glucose Meter Big Card */}
-          <div className="meter-card meter-glucose" onClick={() => onNavigate('vitals')}>
+          <div className="meter-card meter-glucose" onClick={() => setShowQuickVital(true)}>
             <div className="meter-card-top">
               <div className="meter-icon glucose-icon">
                 <Droplets size={26} />
