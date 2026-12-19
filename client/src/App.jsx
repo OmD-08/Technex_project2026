@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   LayoutDashboard, Pill, Users, CalendarClock, Utensils,
   ShieldAlert, FolderLock, Activity, FileBarChart2, Lock,
-  Sun, Moon, UserCircle2, Menu, X, ArrowLeft, LogIn
+  Sun, Moon, UserCircle2, Menu, X, ArrowLeft, LogIn, PhoneCall
 } from 'lucide-react';
 import { apiRequest } from './api/client';
 import { TRANSLATIONS } from './i18n/translations';
@@ -172,6 +172,17 @@ export default function App() {
         </div>
 
         <div className="fit-nav-pills">
+          {dashboard?.elder?.primaryDoctor?.phone && (
+            <a
+              href={`tel:${dashboard.elder.primaryDoctor.phone}`}
+              className="fit-pill"
+              style={{ textDecoration: 'none' }}
+              title={`Call ${dashboard.elder.primaryDoctor.name}`}
+            >
+              <PhoneCall size={14} /> {dashboard.elder.primaryDoctor.name}
+            </a>
+          )}
+
           <button
             type="button"
             className="fit-pill"

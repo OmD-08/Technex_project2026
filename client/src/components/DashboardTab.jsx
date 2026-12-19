@@ -20,9 +20,6 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
   const [busyMedId, setBusyMedId] = useState(null);
   const [expandedMedId, setExpandedMedId] = useState(null);
   const [showQuickAdd, setShowQuickAdd] = useState(false);
-  const [showDoctorEdit, setShowDoctorEdit] = useState(false);
-  const [savingDoctor, setSavingDoctor] = useState(false);
-  const [doctorForm, setDoctorForm] = useState({ name: '', phone: '', hospital: '' });
   const [showQuickVital, setShowQuickVital] = useState(false);
   const [savingVital, setSavingVital] = useState(false);
   const [quickVital, setQuickVital] = useState({ systolic: '', diastolic: '', bloodSugar: '', weight: '', heartRate: '', spo2: '' });
@@ -144,41 +141,6 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
     } finally {
       setBusyMedId(null);
     }
-  }
-
-  async function handleSaveDoctor(e) {
-    e.preventDefault();
-    if (!doctorForm.name.trim() || !doctorForm.phone.trim()) return;
-    setSavingDoctor(true);
-    try {
-      await apiRequest('/api/dashboard/elder', {
-        method: 'PUT',
-        body: {
-          primaryDoctor: {
-            ...(elder?.primaryDoctor || {}),
-            name: doctorForm.name.trim(),
-            phone: doctorForm.phone.trim(),
-            hospital: doctorForm.hospital.trim() || elder?.primaryDoctor?.hospital || '',
-          },
-        },
-      });
-      setShowDoctorEdit(false);
-      if (onDataChanged) await onDataChanged();
-      notify?.(`Saved family doctor: ${doctorForm.name.trim()}`);
-    } catch (err) {
-      notify?.(err.message);
-    } finally {
-      setSavingDoctor(false);
-    }
-  }
-
-  function openDoctorEditor() {
-    setDoctorForm({
-      name: elder?.primaryDoctor?.name || '',
-      phone: elder?.primaryDoctor?.phone || '',
-      hospital: elder?.primaryDoctor?.hospital || '',
-    });
-    setShowDoctorEdit((v) => !v);
   }
 
   async function handleQuickVitalSave(e) {
@@ -357,7 +319,7 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
             Organize daily routines, medications, appointments, and family handovers in one quiet, shared space.
           </p>
 
-          <div className="row-actions" style={{ marginTop: '0.35rem', justifyContent: 'center', gap: '0.65rem' }}>
+          <div className="row-actions" style={{ marginTop: '0.35rem', justifyContent: 'center' }}>
             <button
               type="button"
               className={`btn elder-btn ${isSpeaking ? 'btn-warning' : 'btn-secondary'}`}
@@ -367,91 +329,7 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
               {isSpeaking ? <Square size={17} fill="currentColor" /> : <Volume2 size={18} />}
               {isSpeaking ? 'Stop Daily Briefing' : t.quickVoice}
             </button>
-
-            {elder?.primaryDoctor?.phone && (
-              <a
-                href={`tel:${elder.primaryDoctor.phone}`}
-                className="btn elder-btn"
-                style={{ background: '#b84e31', color: '#ffffff', borderColor: 'transparent' }}
-              >
-                <PhoneCall size={17} /> Call {elder.primaryDoctor.name || 'Family Doctor'}
-              </a>
-            )}
-
-            <button
-              type="button"
-              className="btn elder-btn"
-              onClick={openDoctorEditor}
-              style={{ background: 'rgba(250, 246, 238, 0.14)', color: '#faf6ee', border: '1px solid rgba(250, 246, 238, 0.28)' }}
-              title="Set or change your family doctor name and number"
-            >
-              <Pencil size={15} /> {elder?.primaryDoctor?.phone ? 'Edit Doctor' : 'Add Family Doctor'}
-            </button>
           </div>
-
-          {showDoctorEdit && (
-            <form
-              onSubmit={handleSaveDoctor}
-              style={{
-                marginTop: '0.75rem',
-                width: '100%',
-                maxWidth: '640px',
-                background: 'rgba(250, 246, 238, 0.1)',
-                border: '1px solid rgba(250, 246, 238, 0.26)',
-                borderRadius: '14px',
-                padding: '1rem 1.15rem',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '0.75rem',
-                textAlign: 'left',
-              }}
-            >
-              <strong style={{ color: '#faf6ee', fontSize: '0.96rem' }}>Set Your Family Doctor</strong>
-              <div className="form-grid">
-                <input
-                  className="input"
-                  style={{ background: '#faf6ee', color: '#0e0e0f' }}
-                  placeholder="Doctor Name (e.g. Dr. Sharma)"
-                  value={doctorForm.name}
-                  onChange={(e) => setDoctorForm({ ...doctorForm, name: e.target.value })}
-                  required
-                />
-                <input
-                  className="input"
-                  style={{ background: '#faf6ee', color: '#0e0e0f' }}
-                  placeholder="Phone Number (e.g. +91 98220 12345)"
-                  value={doctorForm.phone}
-                  onChange={(e) => setDoctorForm({ ...doctorForm, phone: e.target.value })}
-                  required
-                />
-                <input
-                  className="input"
-                  style={{ background: '#faf6ee', color: '#0e0e0f' }}
-                  placeholder="Clinic / Hospital (optional)"
-                  value={doctorForm.hospital}
-                  onChange={(e) => setDoctorForm({ ...doctorForm, hospital: e.target.value })}
-                />
-              </div>
-              <div className="row-actions">
-                <button
-                  type="submit"
-                  className="btn btn-sm"
-                  disabled={savingDoctor}
-                  style={{ background: '#faf6ee', color: '#0e0e0f' }}
-                >
-                  {savingDoctor ? 'Saving...' : 'Save Family Doctor'}
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-sm"
-                  onClick={() => setShowDoctorEdit(false)}
-                  style={{ background: 'transparent', color: '#faf6ee', border: '1px solid rgba(250,246,238,0.3)' }}
-                >
-                  Cancel
-                </button>
-              </div>
-            </form>
-          )}
         </div>
       </section>
 
