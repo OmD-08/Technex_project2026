@@ -47,9 +47,9 @@
   --radius-pill: 999px;
   --grid-gap: 4px;
 
-  --font-display: 'Doto', 'Space Grotesk', Arial, sans-serif;
-  --font-sans: 'Space Grotesk', Arial, sans-serif;
-  --base-size: 17px;
+  --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --base-size: 16.5px;
 }
 
 [data-theme='dark'] {
@@ -101,10 +101,9 @@ body {
 
 h1, h2, h3, .display-font {
   font-family: var(--font-display);
-  text-transform: uppercase;
-  letter-spacing: 0.01em;
-  line-height: 1.04;
-  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  font-weight: 700;
 }
 
 button, input, select, textarea {
@@ -503,10 +502,11 @@ button, input, select, textarea {
 }
 
 .fit-hero-title {
-  font-size: clamp(2.4rem, 6.2vw, 5.4rem);
-  line-height: 0.88;
-  color: #ececec;
-  max-width: 14ch;
+  font-size: clamp(2.2rem, 5.4vw, 4.4rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+  max-width: 16ch;
 }
 
 .fit-hero-sub {
@@ -706,8 +706,9 @@ button, input, select, textarea {
 
 .card-title {
   font-family: var(--font-display);
-  font-size: 1.55rem;
-  text-transform: uppercase;
+  font-size: 1.38rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   display: flex;
   align-items: center;
   gap: 0.55rem;
