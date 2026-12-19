@@ -259,8 +259,9 @@ export default function App() {
           members={members}
           currentUser={currentUser}
           onClose={() => setShowAuthModal(false)}
-          onAuthSuccess={(user) => {
-            setCurrentUser(user);
+          onAuthSuccess={(user, updatedMembers) => {
+            if (user) setCurrentUser(user);
+            if (Array.isArray(updatedMembers)) setMembers(updatedMembers);
             refreshCore();
           }}
           notify={notify}

@@ -31,14 +31,18 @@ export default function AuthModal({ members, currentUser, onClose, onAuthSuccess
     setLoading(true);
     setError('');
     try {
-      const data = await apiRequest(`/api/auth/members/${member._id}`, { method: 'DELETE' });
+      const data = await apiRequest(`/api/auth/members/${encodeURIComponent(member._id)}`, { method: 'DELETE' });
       if (data.token) setToken(data.token);
       setConfirmDeleteId(null);
-      onAuthSuccess(data.user);
+      onAuthSuccess(data.user, data.members);
       notify(`Deleted account: ${member.name}`);
       if (data.deletedSelf) onClose();
     } catch (err) {
-      setError(err.message);
+      setError(
+        err.message.includes('404')
+          ? 'Please restart the server (Ctrl+C then npm start) so the new Delete Account route is active.'
+          : err.message
+      );
     } finally {
       setLoading(false);
     }

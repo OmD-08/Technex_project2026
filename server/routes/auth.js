@@ -106,6 +106,7 @@ router.delete('/members/:id', async (req, res) => {
     deletedId: target._id,
     deletedSelf,
     user: sanitizeMember(nextUser),
+    members: remaining.map(sanitizeMember),
     token: deletedSelf && nextUser ? signToken(nextUser) : undefined,
   });
 });
