@@ -6,7 +6,6 @@ import {
 } from 'lucide-react';
 import { apiRequest } from '../api/client';
 import { speakText, stopSpeaking } from '../utils/speech';
-import SideCalendar from './SideCalendar';
 
 function getDaysRemaining(med) {
   const stock = Math.max(0, Number(med.stockCount) || 0);
@@ -165,9 +164,6 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
         </div>
       </section>
 
-      {/* Main Dashboard + Sleek Sticky Side Calendar */}
-      <div className="dashboard-with-calendar">
-        <div className="dashboard-main-col">
       {/* 2. BLOCK 1: Person Allotted for Duty Today */}
       <section className="elder-block">
         <div className="elder-block-header">
@@ -573,16 +569,6 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
           </button>
         </div>
       </section>
-        </div>
-
-        <div className="dashboard-cal-col">
-          <SideCalendar
-            onNavigate={onNavigate}
-            onDataChanged={onDataChanged}
-            notify={notify}
-          />
-        </div>
-      </div>
     </div>
   );
 }
