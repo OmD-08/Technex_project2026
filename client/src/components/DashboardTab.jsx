@@ -20,7 +20,7 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
   const [busyMedId, setBusyMedId] = useState(null);
   const [expandedMedId, setExpandedMedId] = useState(null);
   const [showQuickAdd, setShowQuickAdd] = useState(false);
-  const [showQuickVital, setShowQuickVital] = useState(false);
+  const [activeVitalMode, setActiveVitalMode] = useState(null); // null | 'bp' | 'glucose' | 'both'
   const [savingVital, setSavingVital] = useState(false);
   const [quickVital, setQuickVital] = useState({ systolic: '', diastolic: '', bloodSugar: '', weight: '', heartRate: '', spo2: '' });
   const [newMed, setNewMed] = useState({
@@ -161,9 +161,15 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
         },
       });
       setQuickVital({ systolic: '', diastolic: '', bloodSugar: '', weight: '', heartRate: '', spo2: '' });
-      setShowQuickVital(false);
+      setActiveVitalMode(null);
       if (onDataChanged) await onDataChanged();
-      notify?.('Saved new BP & glucose reading');
+      notify?.(
+        activeVitalMode === 'bp'
+          ? 'Saved new Blood Pressure reading'
+          : activeVitalMode === 'glucose'
+          ? 'Saved new Glucose reading'
+          : 'Saved new BP & Glucose reading'
+      );
     } catch (err) {
       notify?.(err.message);
     } finally {
@@ -411,31 +417,22 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
             </h2>
           </div>
           <div className="row-actions">
-            <button type="button" className="btn btn-primary" onClick={() => setShowQuickVital((v) => !v)}>
-              <Plus size={16} /> {showQuickVital ? 'Close Form' : 'Log New Reading'}
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => setActiveVitalMode((m) => (m === 'both' ? null : 'both'))}
+            >
+              <Plus size={16} /> {activeVitalMode === 'both' ? 'Close Form' : 'Log New Reading'}
             </button>
           </div>
         </div>
 
-        {showQuickVital && (
-          <form className="card" onSubmit={handleQuickVitalSave} style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-            <strong style={{ fontSize: '1.05rem' }}>Log New BP & Glucose Reading</strong>
-            <div className="form-grid">
-              <div className="field"><label>Systolic BP</label><input className="input" type="number" placeholder="128" value={quickVital.systolic} onChange={(e) => setQuickVital({ ...quickVital, systolic: e.target.value })} /></div>
-              <div className="field"><label>Diastolic BP</label><input className="input" type="number" placeholder="80" value={quickVital.diastolic} onChange={(e) => setQuickVital({ ...quickVital, diastolic: e.target.value })} /></div>
-              <div className="field"><label>Blood Sugar (mg/dL)</label><input className="input" type="number" placeholder="118" value={quickVital.bloodSugar} onChange={(e) => setQuickVital({ ...quickVital, bloodSugar: e.target.value })} /></div>
-              <div className="field"><label>Weight (kg)</label><input className="input" type="number" step="0.1" placeholder="62.5" value={quickVital.weight} onChange={(e) => setQuickVital({ ...quickVital, weight: e.target.value })} /></div>
-            </div>
-            <div className="row-actions">
-              <button type="submit" className="btn btn-primary" disabled={savingVital}>{savingVital ? 'Saving...' : 'Save Reading'}</button>
-              <button type="button" className="btn btn-secondary" onClick={() => setShowQuickVital(false)}>Cancel</button>
-            </div>
-          </form>
-        )}
-
         <div className="meter-grid">
           {/* Blood Pressure Big Card */}
-          <div className="meter-card meter-bp" onClick={() => setShowQuickVital(true)}>
+          <div
+            className="meter-card meter-bp"
+            onClick={() => setActiveVitalMode((m) => (m === 'bp' ? null : 'bp'))}
+          >
             <div className="meter-card-top">
               <div className="meter-icon bp-icon">
                 <HeartPulse size={26} />
@@ -458,7 +455,10 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
           </div>
 
           {/* Glucose Meter Big Card */}
-          <div className="meter-card meter-glucose" onClick={() => setShowQuickVital(true)}>
+          <div
+            className="meter-card meter-glucose"
+            onClick={() => setActiveVitalMode((m) => (m === 'glucose' ? null : 'glucose'))}
+          >
             <div className="meter-card-top">
               <div className="meter-icon glucose-icon">
                 <Droplets size={26} />
@@ -480,6 +480,80 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
             </div>
           </div>
         </div>
+
+        {activeVitalMode && (
+          <form className="card" onSubmit={handleQuickVitalSave} style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem', marginTop: '0.25rem' }}>
+            <strong style={{ fontSize: '1.05rem' }}>
+              {activeVitalMode === 'bp'
+                ? 'Log Blood Pressure Reading'
+                : activeVitalMode === 'glucose'
+                ? 'Log Glucose (Blood Sugar) Reading'
+                : 'Log New BP & Glucose Reading'}
+            </strong>
+            <div className="form-grid">
+              {(activeVitalMode === 'bp' || activeVitalMode === 'both') && (
+                <>
+                  <div className="field">
+                    <label>Systolic BP (mmHg)</label>
+                    <input
+                      className="input"
+                      type="number"
+                      placeholder="128"
+                      value={quickVital.systolic}
+                      onChange={(e) => setQuickVital({ ...quickVital, systolic: e.target.value })}
+                      required={activeVitalMode === 'bp'}
+                    />
+                  </div>
+                  <div className="field">
+                    <label>Diastolic BP (mmHg)</label>
+                    <input
+                      className="input"
+                      type="number"
+                      placeholder="80"
+                      value={quickVital.diastolic}
+                      onChange={(e) => setQuickVital({ ...quickVital, diastolic: e.target.value })}
+                      required={activeVitalMode === 'bp'}
+                    />
+                  </div>
+                </>
+              )}
+              {(activeVitalMode === 'glucose' || activeVitalMode === 'both') && (
+                <div className="field">
+                  <label>Blood Sugar (mg/dL)</label>
+                  <input
+                    className="input"
+                    type="number"
+                    placeholder="118"
+                    value={quickVital.bloodSugar}
+                    onChange={(e) => setQuickVital({ ...quickVital, bloodSugar: e.target.value })}
+                    required={activeVitalMode === 'glucose'}
+                  />
+                </div>
+              )}
+              {activeVitalMode === 'both' && (
+                <div className="field">
+                  <label>Weight (kg)</label>
+                  <input
+                    className="input"
+                    type="number"
+                    step="0.1"
+                    placeholder="62.5"
+                    value={quickVital.weight}
+                    onChange={(e) => setQuickVital({ ...quickVital, weight: e.target.value })}
+                  />
+                </div>
+              )}
+            </div>
+            <div className="row-actions">
+              <button type="submit" className="btn btn-primary" disabled={savingVital}>
+                {savingVital ? 'Saving...' : 'Save Reading'}
+              </button>
+              <button type="button" className="btn btn-secondary" onClick={() => setActiveVitalMode(null)}>
+                Cancel
+              </button>
+            </div>
+          </form>
+        )}
       </section>
 
       {/* 4. BLOCK 3: Medicine Timetable with Tick, Restock Days & Contents */}
