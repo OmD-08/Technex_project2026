@@ -2,11 +2,11 @@ import React, { useEffect, useState } from 'react';
 import {
   LayoutDashboard, Pill, Users, CalendarClock, HeartPulse, Utensils,
   ShieldAlert, FolderLock, Activity, Sparkles, FileBarChart2, Lock,
-  Sun, Moon, Type, UserCircle2, X
+  Sun, Moon, Type, UserCircle2
 } from 'lucide-react';
 import { apiRequest } from './api/client';
 import { TRANSLATIONS } from './i18n/translations';
-import { Preloader, DotMenuIcon, DotArrowIcon } from './components/MotionEffects';
+import { Preloader } from './components/MotionEffects';
 import AuthModal from './components/AuthModal';
 import DashboardTab from './components/DashboardTab';
 import MedicationsTab from './components/MedicationsTab';
@@ -25,16 +25,15 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [theme, setTheme] = useState(() => localStorage.getItem('caresync_theme') || 'light');
   const [elderlyMode, setElderlyMode] = useState(() => localStorage.getItem('caresync_elderly') === 'true');
-  const [lang, setLang] = useState('en');
   const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [dashboard, setDashboard] = useState(null);
   const [members, setMembers] = useState([]);
   const [currentUser, setCurrentUser] = useState(null);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [toast, setToast] = useState('');
 
-  const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
+  const lang = 'en';
+  const t = TRANSLATIONS.en;
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -99,7 +98,7 @@ export default function App() {
       ],
     },
     {
-      label: 'Intelligence & Privacy',
+      label: 'Insights & Privacy',
       items: [
         { id: 'activity', label: t.nav.activity, icon: Activity },
         { id: 'assistant', label: t.nav.assistant, icon: Sparkles },
@@ -109,11 +108,8 @@ export default function App() {
     },
   ];
 
-  const allNavItems = navGroups.flatMap((g) => g.items);
-
   function goTo(tabId) {
     setActiveTab(tabId);
-    setMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -121,24 +117,13 @@ export default function App() {
     <div className="app-shell">
       <Preloader />
 
-      {/* FitLab-Style Sticky Pill Navigation */}
+      {/* Minimal Top Bar — No Menu Button, No Language Translator */}
       <header className={`fit-nav ${scrolled ? 'scrolled' : ''}`}>
         <div className="fit-wordmark" onClick={() => goTo('dashboard')}>
           <span>CARE PILOT<span className="colon">:</span></span>
         </div>
 
         <div className="fit-nav-pills">
-          <select
-            className="fit-pill"
-            aria-label="Language"
-            value={lang}
-            onChange={(e) => setLang(e.target.value)}
-          >
-            <option value="en">EN</option>
-            <option value="hi">हिंदी</option>
-            <option value="mr">मराठी</option>
-          </select>
-
           <button
             className={`fit-pill ${elderlyMode ? 'active' : ''}`}
             onClick={() => setElderlyMode((v) => !v)}
@@ -163,11 +148,6 @@ export default function App() {
 
           <button className="fit-pill sos-live" onClick={() => goTo('emergency')}>
             <ShieldAlert size={15} /> {t.sos}
-          </button>
-
-          <button className="fit-pill brand" onClick={() => setMenuOpen(true)}>
-            <span>Menu</span>
-            <DotMenuIcon size={17} />
           </button>
         </div>
       </header>
@@ -246,34 +226,6 @@ export default function App() {
           )}
         </main>
       </div>
-
-      {/* FitLab Full-Screen Dot-Matrix Menu Overlay */}
-      {menuOpen && (
-        <div className="fit-menu-overlay" role="dialog" aria-modal="true" aria-label="Navigation menu">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', maxWidth: 1280, width: '100%', margin: '0 auto' }}>
-            <div className="display-font" style={{ fontSize: '1.65rem' }}>
-              CARE PILOT<span style={{ color: '#b84e31' }}>:</span> NAVIGATION
-            </div>
-            <button className="fit-pill" onClick={() => setMenuOpen(false)}>
-              <X size={16} /> Close
-            </button>
-          </div>
-
-          <div className="fit-menu-grid hover-group">
-            {allNavItems.map((item) => (
-              <button key={item.id} className="fit-menu-link hover-group-item" onClick={() => goTo(item.id)}>
-                <span>{item.label}</span>
-                <DotArrowIcon size={20} />
-              </button>
-            ))}
-          </div>
-
-          <div style={{ maxWidth: 1280, width: '100%', margin: '0 auto', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem', borderTop: '1px solid rgba(236,236,236,0.16)', paddingTop: '1rem', fontSize: '0.84rem', color: '#9a9a9a' }}>
-            <span>Care Pilot • Family Care Coordination Platform</span>
-            <span style={{ color: '#b89431' }}>Home-Based Elder Care Coordination & Daily Assistance</span>
-          </div>
-        </div>
-      )}
 
       {showAuthModal && (
         <AuthModal
