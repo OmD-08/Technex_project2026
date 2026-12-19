@@ -1,27 +1,31 @@
 :root {
-  /* Exact FitLab.nl Swatches & Theme Tokens */
-  --swatch-black: #000000;
-  --swatch-grey: #dbdbdb;
-  --swatch-off-white: #ececec;
-  --swatch-card-hover: #f3f3f3;
+  /* Luxury Cream, Obsidian Black & Brushed Silver/Chrome Palette */
+  --swatch-black: #0e0e0f;
+  --swatch-grey: #f3ede2;
+  --swatch-off-white: #faf6ee;
+  --swatch-card-hover: #efe7d9;
   --swatch-brand: #b84e31;
   --swatch-teal: #6c98a3;
   --swatch-bronze: #b89431;
   --swatch-accent-bright: #ff4c24;
+  --silver: #bfc5ce;
+  --chrome-gradient: linear-gradient(135deg, #f7f8fa 0%, #c6ccd4 38%, #eef1f5 62%, #9da4ae 100%);
+  --chrome-dark-gradient: linear-gradient(135deg, #25272b 0%, #0e0e0f 55%, #1d1f23 100%);
+  --chrome-border: rgba(164, 171, 181, 0.52);
 
-  /* Light Theme (FitLab .theme-light) */
-  --bg: #dbdbdb;
-  --surface: #ececec;
-  --surface-alt: #f5f5f5;
-  --text: #000000;
-  --text-muted: #2a2a2a;
-  --border: rgba(0, 0, 0, 0.18);
-  --divider: #000000;
-  --forest: #000000;
-  --forest-soft: #b84e31;
+  /* Light Theme — Warm Cream + Obsidian Black + Brushed Chrome */
+  --bg: #f3ede2;
+  --surface: #faf6ee;
+  --surface-alt: #efe7d9;
+  --text: #111111;
+  --text-muted: #3b3834;
+  --border: rgba(17, 17, 17, 0.14);
+  --divider: #111111;
+  --forest: #0e0e0f;
+  --forest-soft: #9aa2ad;
   --sage: #b84e31;
-  --shadow: 0 12px 32px rgba(0, 0, 0, 0.06);
-  --shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.22);
+  --shadow: 0 10px 28px rgba(17, 17, 17, 0.06);
+  --shadow-lg: 0 24px 56px rgba(14, 14, 15, 0.24);
 
   /* Semantic Status Colors harmonized with FitLab swatches */
   --success: #1b6b4b;
@@ -53,15 +57,15 @@
 }
 
 [data-theme='dark'] {
-  /* FitLab .theme-dark */
-  --bg: #000000;
-  --surface: #141414;
-  --surface-alt: #1f1f1f;
-  --text: #f5f5f5;
-  --text-muted: #cccccc;
-  --border: rgba(236, 236, 236, 0.2);
-  --divider: rgba(236, 236, 236, 0.28);
-  --forest: #ececec;
+  /* Dark Theme — Obsidian Black + Warm Cream Text + Silver/Chrome */
+  --bg: #0b0b0c;
+  --surface: #151517;
+  --surface-alt: #202124;
+  --text: #f5efe4;
+  --text-muted: #c8c2b8;
+  --border: rgba(200, 205, 212, 0.22);
+  --divider: rgba(200, 205, 212, 0.3);
+  --forest: #faf6ee;
   --shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
   --success: #6bd1a5;
   --success-bg: rgba(107, 209, 165, 0.16);
@@ -180,13 +184,13 @@ button, input, select, textarea {
 }
 
 .fit-nav.scrolled {
-  background: rgba(219, 219, 219, 0.82);
+  background: rgba(243, 237, 226, 0.86);
   backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--chrome-border);
 }
 
 [data-theme='dark'] .fit-nav.scrolled {
-  background: rgba(0, 0, 0, 0.82);
+  background: rgba(11, 11, 12, 0.86);
 }
 
 .fit-wordmark {
@@ -195,7 +199,7 @@ button, input, select, textarea {
   gap: 0.6rem;
   cursor: pointer;
   background: var(--swatch-off-white);
-  color: #000000;
+  color: #0e0e0f;
   padding: 0.52rem 1.15rem;
   border-radius: var(--radius-pill);
   font-family: var(--font-display);
@@ -203,7 +207,8 @@ button, input, select, textarea {
   font-weight: 800;
   letter-spacing: 0.01em;
   text-transform: uppercase;
-  border: 1px solid rgba(0, 0, 0, 0.1);
+  border: 1px solid var(--chrome-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 4px 12px rgba(0, 0, 0, 0.06);
   transition: transform var(--motion-fast) var(--motion-pop);
 }
 
@@ -237,9 +242,9 @@ button, input, select, textarea {
   height: 2.9rem;
   padding: 0 1.2rem;
   border-radius: var(--radius-pill);
-  border: 1px solid rgba(0, 0, 0, 0.1);
+  border: 1px solid var(--chrome-border);
   background: var(--swatch-off-white);
-  color: #000000;
+  color: #0e0e0f;
   font-size: 0.94rem;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -247,11 +252,13 @@ button, input, select, textarea {
   align-items: center;
   gap: 0.45rem;
   cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
   transition: transform var(--motion-fast) var(--motion-pop), background var(--motion-fast) var(--motion-ease), color var(--motion-fast);
 }
 
 .fit-pill:hover {
-  background: #ffffff;
+  background: var(--chrome-gradient);
+  color: #0e0e0f;
   transform: translateY(-1px) scale(0.98);
 }
 
@@ -464,11 +471,13 @@ button, input, select, textarea {
 /* ===== Dark Full-Bleed FitLab Hero Band ===== */
 .fit-hero {
   position: relative;
-  background: #000000;
-  color: #dbdbdb;
+  background: var(--chrome-dark-gradient);
+  color: #f5efe4;
   padding: 2.5rem 2rem 3rem;
   overflow: hidden;
   border-radius: var(--radius);
+  border: 1px solid rgba(200, 205, 212, 0.32);
+  box-shadow: 0 24px 56px rgba(14, 14, 15, 0.22);
 }
 
 .fit-hero-inner {
@@ -563,9 +572,10 @@ button, input, select, textarea {
 .fit-brand-band {
   position: relative;
   overflow: hidden;
-  background: var(--swatch-brand);
-  color: #ffffff;
+  background: var(--chrome-dark-gradient);
+  color: #faf6ee;
   border-radius: var(--radius);
+  border: 1px solid rgba(200, 205, 212, 0.38);
   padding: 2rem;
   display: flex;
   align-items: center;
@@ -575,9 +585,10 @@ button, input, select, textarea {
 }
 
 .fit-teal-block {
-  background: var(--swatch-teal);
-  color: #ffffff;
-  border-radius: var(--radius);
+  background: var(--chrome-gradient);
+  color: #0e0e0f;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.65);
   padding: 1.25rem 1.4rem;
 }
 
@@ -648,17 +659,17 @@ button, input, select, textarea {
   height: 2.9rem;
   padding: 0;
   border-radius: 50%;
-  border: 1px solid rgba(0, 0, 0, 0.12);
-  background: var(--swatch-off-white);
-  color: #000000;
+  border: 1px solid var(--chrome-border);
+  background: var(--chrome-gradient);
+  color: #0e0e0f;
   display: grid;
   place-items: center;
   cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 12px rgba(0, 0, 0, 0.08);
   transition: transform var(--motion-fast) var(--motion-pop), background var(--motion-fast);
 }
 
 .left-menu-btn:hover {
-  background: #ffffff;
   transform: scale(0.95);
 }
 
@@ -774,9 +785,10 @@ button, input, select, textarea {
 .dark-band {
   position: relative;
   overflow: hidden;
-  background: #000000;
-  color: #f2f2f2;
+  background: var(--chrome-dark-gradient);
+  color: #f5efe4;
   border-radius: 8px;
+  border: 1px solid rgba(200, 205, 212, 0.34);
   padding: 3.5rem 2.75rem;
   display: flex;
   flex-direction: column;
@@ -786,17 +798,20 @@ button, input, select, textarea {
 .feature-tile {
   background: var(--surface);
   border-radius: 8px;
+  border: 1px solid var(--chrome-border);
   padding: 2rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 1.25rem;
   min-height: 230px;
-  transition: transform var(--motion-fast) var(--motion-pop), background var(--motion-fast);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), var(--shadow);
+  transition: transform var(--motion-fast) var(--motion-pop), background var(--motion-fast), border-color var(--motion-fast);
 }
 
 .feature-tile:hover {
   background: var(--surface-alt);
+  border-color: #9ea5af;
   transform: translateY(-3px);
 }
 
@@ -808,8 +823,10 @@ button, input, select, textarea {
 /* ===== Cards, KPIs & Architectural 4px Grids ===== */
 .card {
   background: var(--surface);
-  border-radius: var(--radius);
+  border-radius: 8px;
+  border: 1px solid var(--chrome-border);
   padding: 1.5rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), var(--shadow);
   transition: background var(--motion-fast) var(--motion-ease);
 }
 
@@ -840,11 +857,13 @@ button, input, select, textarea {
 
 .kpi-card {
   background: var(--surface);
-  border-radius: var(--radius);
+  border-radius: 8px;
+  border: 1px solid var(--chrome-border);
   padding: 1.45rem;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), var(--shadow);
   transition: background var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-pop);
 }
 
@@ -1159,9 +1178,9 @@ table.data-table th {
   height: 3.25rem;
   padding: 0 1.35rem;
   border-radius: var(--radius-pill);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: #000000;
-  color: #ffffff;
+  border: 1px solid rgba(200, 205, 212, 0.55);
+  background: var(--chrome-dark-gradient);
+  color: #faf6ee;
   font-weight: 600;
   font-size: 0.95rem;
   display: inline-flex;
@@ -1173,7 +1192,8 @@ table.data-table th {
 }
 
 .chatbot-fab:hover {
-  background: var(--swatch-brand);
+  background: var(--chrome-gradient);
+  color: #0e0e0f;
   transform: translateY(-2px) scale(1.02);
 }
 
