@@ -2953,3 +2953,62 @@ table.data-table th {
   .fit-nav, .sidebar, .no-print, .fit-preloader, .site-footer { display: none !important; }
   .workspace { display: block; padding: 0; }
 }
+
+/* Doctor All-Patient Selector Grid (Hospital Mode matching Household aesthetic) */
+.patient-selector-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0.85rem;
+}
+
+.patient-chip-card {
+  text-align: left;
+  background: var(--surface);
+  color: var(--text);
+  border: 1.5px solid var(--chrome-border);
+  border-radius: 14px;
+  padding: 1.05rem 1.15rem;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  transition: transform var(--motion-fast) var(--motion-pop), border-color var(--motion-fast), background var(--motion-fast), box-shadow var(--motion-fast);
+}
+
+.patient-chip-card:hover {
+  transform: translateY(-2px);
+  background: var(--surface-alt);
+  border-color: var(--text);
+}
+
+.patient-chip-card.selected {
+  border-color: var(--swatch-brand);
+  box-shadow: 0 0 0 2px rgba(184, 78, 49, 0.25), var(--shadow);
+  background: var(--surface-alt);
+}
+
+.patient-chip-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.patient-chip-name {
+  font-size: 1.06rem;
+  line-height: 1.25;
+}
+
+.patient-chip-sub {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.patient-chip-vitals {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--border);
+}
