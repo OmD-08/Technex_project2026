@@ -1,56 +1,61 @@
 import React, { useEffect, useState } from 'react';
 import {
   Pill, ClipboardCheck, CalendarClock, AlertTriangle,
-  PhoneCall, Activity, HeartPulse, ShieldAlert, FolderLock,
-  Sparkles, FileBarChart2, Lock, Utensils, ArrowDown
+  PhoneCall, Activity, ShieldAlert, FolderLock,
+  FileBarChart2, Lock, Volume2, Square
 } from 'lucide-react';
-import { speakText } from '../utils/speech';
-import { SunburstBg, RevealText, OdometerNumber, FitButton } from './MotionEffects';
+import { speakText, stopSpeaking } from '../utils/speech';
+import { RevealText, OdometerNumber, FitButton } from './MotionEffects';
 
 export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS, notify }) {
-  const [parallaxY, setParallaxY] = useState(0);
+  const [isSpeaking, setIsSpeaking] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => {
-      setParallaxY(Math.min(54, window.scrollY * 0.14));
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => stopSpeaking();
   }, []);
 
   if (!dashboard) return <div className="card">Loading Care Pilot dashboard...</div>;
   const { elder, counters, latestVital, recentActivity } = dashboard;
 
-  function speakBriefing() {
+  function toggleBriefing() {
+    if (isSpeaking) {
+      stopSpeaking();
+      setIsSpeaking(false);
+      notify('Stopped daily care briefing.');
+      return;
+    }
     const summary = `Care Pilot daily briefing for ${elder?.name || 'your elder'}. ${counters.takenMeds} of ${counters.totalMeds} medications taken, ${counters.missedMeds} missed, and ${counters.lowStockMeds} low stock alerts. ${counters.completedDuties} of ${counters.totalDuties} family duties are completed. Latest blood pressure is ${latestVital?.systolic || 128} over ${latestVital?.diastolic || 80}, and blood sugar is ${latestVital?.bloodSugar || 118}.`;
-    const ok = speakText(summary, lang);
-    notify(ok ? 'Reading daily care briefing aloud...' : 'Voice synthesis is not supported in this browser.');
+    const ok = speakText(summary, lang, {
+      onStart: () => setIsSpeaking(true),
+      onEnd: () => setIsSpeaking(false),
+    });
+    if (ok) {
+      setIsSpeaking(true);
+      notify('Reading daily care briefing aloud...');
+    } else {
+      notify('Voice synthesis is not supported in this browser.');
+    }
   }
 
   return (
     <>
-      {/* SECTION 1: Spacious Full-Viewport Dark Hero */}
+      {/* SECTION 1: Clean, Calm Hero */}
       <section
         className="fit-hero theme-dark"
         style={{
-          minHeight: '78vh',
+          minHeight: '56vh',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'center',
           padding: '4rem 2.5rem',
-          borderRadius: '8px',
+          borderRadius: '14px',
         }}
       >
-        <SunburstBg color="#ececec" rayCount={52} />
         <div
           className="fit-hero-inner"
-          style={{
-            gap: '1.6rem',
-            transform: `translate3d(0, ${parallaxY}px, 0)`,
-            transition: 'transform 0.08s linear',
-          }}
+          style={{ gap: '1.35rem' }}
         >
-          <span className="badge" style={{ background: 'rgba(255,255,255,0.12)', color: '#ececec', padding: '0.4rem 1rem' }}>
+          <span className="badge" style={{ background: 'rgba(255,255,255,0.1)', color: '#ececec', padding: '0.38rem 0.95rem' }}>
             Home-Based Elder Care Coordination
           </span>
 
@@ -58,17 +63,20 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
             <RevealText text="Simple, Calm Elder Care" />
           </h1>
 
-          <p className="fit-hero-sub">
-            Everything your family needs to care for <strong>{elder?.name}</strong> (Age {elder?.age}, Blood {elder?.bloodGroup}) — organized into clear, stress-free sections below.
+          <p className="fit-hero-sub" style={{ maxWidth: '50ch', opacity: 0.88 }}>
+            Organize daily routines, medications, appointments, and family handovers in one quiet, shared space.
           </p>
 
-          <div className="row-actions" style={{ marginTop: '0.75rem', gap: '1.75rem' }}>
-            <FitButton label={t.quickVoice} onClick={speakBriefing} />
-            <FitButton label="Emergency SOS" variant="brand" onClick={onOpenSOS} />
-          </div>
-
-          <div style={{ marginTop: '2.25rem', opacity: 0.7, fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-            <ArrowDown size={16} /> Scroll down to explore each care section
+          <div className="row-actions" style={{ marginTop: '0.5rem', justifyContent: 'center' }}>
+            <button
+              type="button"
+              className={`btn ${isSpeaking ? 'btn-warning' : 'btn-secondary'}`}
+              onClick={toggleBriefing}
+              style={!isSpeaking ? { background: '#faf6ee', color: '#0e0e0f', borderColor: 'transparent' } : undefined}
+            >
+              {isSpeaking ? <Square size={15} fill="currentColor" /> : <Volume2 size={16} />}
+              {isSpeaking ? 'Stop Daily Briefing' : t.quickVoice}
+            </button>
           </div>
         </div>
       </section>
@@ -80,7 +88,7 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
             <div className="section-eyebrow">01 • Daily Status</div>
             <h2 className="section-title">Today's Care Overview</h2>
             <p className="section-desc">
-              A quick snapshot of today's medications, family duties, visits, and active alerts. Click any card to jump directly into it.
+              See today's care progress at a glance — select any card below to view or update details.
             </p>
           </div>
         </div>
@@ -135,21 +143,20 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
         </div>
 
         <div className="fit-bento-pair" style={{ gap: '1rem' }}>
-          <div className="fit-pill-card" style={{ minHeight: 330, padding: '2.75rem 3rem' }}>
-            <SunburstBg color="#000000" rayCount={32} />
-            <div style={{ position: 'relative', zIndex: 2 }}>
+          <div className="fit-sharp-card" style={{ minHeight: 300, padding: '2.25rem', gap: '1.5rem' }}>
+            <div>
               <span className="kpi-label">Medication Safety</span>
-              <h3 style={{ fontSize: '1.85rem', margin: '0.5rem 0' }}>Medications & Refills</h3>
-              <p style={{ color: 'var(--text-muted)', maxWidth: '34ch', margin: '0 auto' }}>
+              <h3 style={{ fontSize: '1.75rem', margin: '0.5rem 0 0.75rem' }}>Medications & Refills</h3>
+              <p style={{ color: 'var(--text-muted)', lineHeight: 1.6 }}>
                 Track taken, pending, and missed doses with low-stock alerts, drug-interaction warnings, and voice reminders.
               </p>
             </div>
-            <div style={{ position: 'relative', zIndex: 2, marginTop: '1.25rem' }}>
+            <div className="row-actions">
               <FitButton label="Open Medications" onClick={() => onNavigate('medications')} />
             </div>
           </div>
 
-          <div className="fit-sharp-card" style={{ minHeight: 330, padding: '2.5rem', gap: '1.5rem' }}>
+          <div className="fit-sharp-card" style={{ minHeight: 300, padding: '2.25rem', gap: '1.5rem' }}>
             <div>
               <span className="kpi-label">Family Handovers & Schedule</span>
               <h3 style={{ fontSize: '1.85rem', margin: '0.5rem 0 0.75rem' }}>Duties & Daily Routines</h3>
@@ -167,7 +174,6 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
 
       {/* SECTION 4: Health Vitals, Wearables & Wellness (Dark Alternating Band) */}
       <section className="dark-band theme-dark">
-        <SunburstBg color="#ececec" rayCount={40} />
         <div style={{ position: 'relative', zIndex: 2, display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
           <div className="section-heading-row">
             <div>
@@ -235,29 +241,19 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
         </div>
       </section>
 
-      {/* SECTION 6: Intelligence, Reports, Activity & Privacy */}
+      {/* SECTION 6: Reports, Activity & Privacy */}
       <section className="scroll-section">
         <div className="section-heading-row">
           <div>
-            <div className="section-eyebrow">05 • Insights & Control</div>
-            <h2 className="section-title">Assistant, Reports & Privacy</h2>
+            <div className="section-eyebrow">05 • Records & Control</div>
+            <h2 className="section-title">Reports, Activity & Privacy</h2>
             <p className="section-desc">
-              Review care trends, ask the AI Care Assistant, export monthly reports, and manage per-person privacy permissions.
+              Review care history, export monthly summaries, and control per-person privacy permissions.
             </p>
           </div>
         </div>
 
-        <div className="grid-2" style={{ gap: '1rem' }}>
-          <div className="feature-tile">
-            <div>
-              <h3 className="card-title"><Sparkles size={20} /> AI Care Assistant</h3>
-              <p style={{ color: 'var(--text-muted)', marginTop: '0.5rem' }}>
-                Ask questions about medications, drug interactions, vitals trends, and caregiver handovers based on live logs.
-              </p>
-            </div>
-            <FitButton label="Open AI Assistant" onClick={() => onNavigate('assistant')} />
-          </div>
-
+        <div className="grid-3" style={{ gap: '1.25rem' }}>
           <div className="feature-tile">
             <div>
               <h3 className="card-title"><FileBarChart2 size={20} /> Monthly Care Reports</h3>

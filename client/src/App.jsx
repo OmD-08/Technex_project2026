@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   LayoutDashboard, Pill, Users, CalendarClock, HeartPulse, Utensils,
-  ShieldAlert, FolderLock, Activity, Sparkles, FileBarChart2, Lock,
-  Sun, Moon, Type, UserCircle2, Menu, X
+  ShieldAlert, FolderLock, Activity, FileBarChart2, Lock,
+  Sun, Moon, UserCircle2, Menu, X, ArrowLeft, LogIn
 } from 'lucide-react';
 import { apiRequest } from './api/client';
 import { TRANSLATIONS } from './i18n/translations';
@@ -17,10 +17,9 @@ import HealthPlanTab from './components/HealthPlanTab';
 import EmergencyTab from './components/EmergencyTab';
 import DocumentsTab from './components/DocumentsTab';
 import ActivityTab from './components/ActivityTab';
-import AssistantTab from './components/AssistantTab';
 import ReportsTab from './components/ReportsTab';
 import PrivacyTab from './components/PrivacyTab';
-import FloatingChatbot from './components/FloatingChatbot';
+import CookieBanner from './components/CookieBanner';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -32,7 +31,15 @@ export default function App() {
   const [members, setMembers] = useState([]);
   const [currentUser, setCurrentUser] = useState(null);
   const [showAuthModal, setShowAuthModal] = useState(false);
+  const [authModalTab, setAuthModalTab] = useState('auth');
+  const [cookieVisible, setCookieVisible] = useState(() => !localStorage.getItem('carepilot_cookie_consent'));
   const [toast, setToast] = useState('');
+  const homeScrollYRef = useRef(0);
+
+  function openAuth(tab) {
+    setAuthModalTab(tab);
+    setShowAuthModal(true);
+  }
 
   const lang = 'en';
   const t = TRANSLATIONS.en;
@@ -100,20 +107,41 @@ export default function App() {
       ],
     },
     {
-      label: 'Insights & Privacy',
+      label: 'Records & Privacy',
       items: [
         { id: 'activity', label: t.nav.activity, icon: Activity },
-        { id: 'assistant', label: t.nav.assistant, icon: Sparkles },
         { id: 'reports', label: t.nav.reports, icon: FileBarChart2 },
         { id: 'privacy', label: t.nav.privacy, icon: Lock },
       ],
     },
   ];
 
-  function goTo(tabId) {
+  const allNavItems = navGroups.flatMap((g) => g.items);
+  const currentNavItem = allNavItems.find((i) => i.id === activeTab);
+
+  function goTo(tabId, { resetScroll = false } = {}) {
+    if (activeTab === 'dashboard' && tabId !== 'dashboard') {
+      homeScrollYRef.current = window.scrollY;
+    }
+    if (tabId === 'dashboard' && resetScroll) {
+      homeScrollYRef.current = 0;
+    }
     setActiveTab(tabId);
     setDrawerOpen(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (tabId !== 'dashboard' || resetScroll) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  function goBackHome() {
+    const savedY = homeScrollYRef.current;
+    setActiveTab('dashboard');
+    setDrawerOpen(false);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        window.scrollTo({ top: savedY, behavior: 'auto' });
+      });
+    });
   }
 
   return (
@@ -131,36 +159,52 @@ export default function App() {
           >
             <Menu size={20} />
           </button>
-          <div className="fit-wordmark" onClick={() => goTo('dashboard')}>
-            <span>CARE PILOT<span className="colon">:</span></span>
-          </div>
+          <button
+            type="button"
+            className="brand-logo-btn"
+            onClick={() => goTo('dashboard', { resetScroll: true })}
+            aria-label="Care Pilot Home"
+          >
+            <img src="/care-pilot-logo.jpg" alt="Care Pilot" className="brand-logo-img" />
+          </button>
         </div>
 
         <div className="fit-nav-pills">
           <button
-            className={`fit-pill ${elderlyMode ? 'active' : ''}`}
-            onClick={() => setElderlyMode((v) => !v)}
-            title="Large-Text Elderly Mode"
+            type="button"
+            className="fit-pill"
+            onClick={() => openAuth('auth')}
           >
-            <Type size={15} /> {t.elderlyMode}
+            <LogIn size={14} /> Sign In / Sign Up
           </button>
 
           <button
+            type="button"
             className="fit-pill"
-            onClick={() => setTheme((v) => (v === 'light' ? 'dark' : 'light'))}
-            title="Toggle Light / Dark Theme"
+            onClick={() => openAuth('accounts')}
+            title="Switch or manage family accounts"
           >
-            {theme === 'light' ? <Moon size={15} /> : <Sun size={15} />}
-            {theme === 'light' ? t.darkMode : t.lightMode}
-          </button>
-
-          <button className="fit-pill" onClick={() => setShowAuthModal(true)}>
             <UserCircle2 size={15} />
-            {currentUser ? currentUser.name.split(' ')[0] : 'Caregiver'}
+            {currentUser ? `Accounts (${currentUser.name.split(' ')[0]})` : 'Accounts'}
           </button>
 
-          <button className="fit-pill sos-live" onClick={() => goTo('emergency')}>
-            <ShieldAlert size={15} /> {t.sos}
+          <button
+            type="button"
+            className="fit-pill sos-nav-btn"
+            onClick={() => goTo('emergency')}
+            title="Emergency SOS & Rescue Guides"
+          >
+            <ShieldAlert size={14} /> SOS
+          </button>
+
+          <button
+            type="button"
+            className="theme-icon-btn"
+            onClick={() => setTheme((v) => (v === 'light' ? 'dark' : 'light'))}
+            title={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+            aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+          >
+            {theme === 'light' ? <Moon size={16} /> : <Sun size={16} />}
           </button>
         </div>
       </header>
@@ -169,10 +213,10 @@ export default function App() {
       {drawerOpen && (
         <>
           <div className="drawer-backdrop" onClick={() => setDrawerOpen(false)} />
-          <aside className="side-drawer hover-group" role="dialog" aria-modal="true" aria-label="Navigation menu">
+          <aside className="side-drawer" role="dialog" aria-modal="true" aria-label="Navigation menu">
             <div className="drawer-header">
-              <strong className="display-font" style={{ fontSize: '1.2rem' }}>
-                CARE PILOT<span style={{ color: '#b84e31' }}>:</span>
+              <strong className="display-font" style={{ fontSize: '1.15rem' }}>
+                CARE PILOT
               </strong>
               <button className="btn btn-secondary btn-sm" onClick={() => setDrawerOpen(false)} aria-label="Close navigation">
                 <X size={16} />
@@ -186,8 +230,8 @@ export default function App() {
                   return (
                     <button
                       key={item.id}
-                      className={`nav-item hover-group-item ${activeTab === item.id ? 'active' : ''}`}
-                      onClick={() => goTo(item.id)}
+                      className={`nav-item ${activeTab === item.id ? 'active' : ''}`}
+                      onClick={() => goTo(item.id, { resetScroll: item.id === 'dashboard' })}
                     >
                       <span className="nav-item-left">
                         <Icon size={17} />
@@ -208,6 +252,16 @@ export default function App() {
       {/* Full-Width Clean Main Workspace */}
       <div className="workspace">
         <main className="main-content" key={activeTab}>
+          {activeTab !== 'dashboard' && (
+            <div className="page-back-bar">
+              <button type="button" className="btn btn-secondary btn-sm" onClick={goBackHome}>
+                <ArrowLeft size={15} /> Back to Home
+              </button>
+              {currentNavItem && (
+                <span className="badge badge-neutral">{currentNavItem.label}</span>
+              )}
+            </div>
+          )}
           {activeTab === 'dashboard' && (
             <DashboardTab
               dashboard={dashboard}
@@ -242,9 +296,6 @@ export default function App() {
           {activeTab === 'activity' && (
             <ActivityTab notify={notify} />
           )}
-          {activeTab === 'assistant' && (
-            <AssistantTab lang={lang} notify={notify} />
-          )}
           {activeTab === 'reports' && (
             <ReportsTab notify={notify} />
           )}
@@ -254,8 +305,30 @@ export default function App() {
         </main>
       </div>
 
+      <footer className="site-footer">
+        <div className="site-footer-inner">
+          <div>
+            <strong>Care Pilot</strong> — Home-Based Elder Care Coordination & Daily Assistance
+          </div>
+          <div className="site-footer-links">
+            <span>© {new Date().getFullYear()} Care Pilot. All rights reserved.</span>
+            <button type="button" className="footer-link-btn" onClick={() => openAuth('auth')}>
+              Sign In / Sign Up
+            </button>
+            <button type="button" className="footer-link-btn" onClick={() => openAuth('accounts')}>
+              Accounts
+            </button>
+            <button type="button" className="footer-link-btn" onClick={() => setCookieVisible(true)}>
+              Cookie Preferences
+            </button>
+          </div>
+        </div>
+      </footer>
+
       {showAuthModal && (
         <AuthModal
+          key={authModalTab}
+          initialTab={authModalTab}
           members={members}
           currentUser={currentUser}
           onClose={() => setShowAuthModal(false)}
@@ -268,7 +341,23 @@ export default function App() {
         />
       )}
 
-      <FloatingChatbot lang={lang} notify={notify} />
+      <CookieBanner
+        visible={cookieVisible}
+        onAccept={() => {
+          localStorage.setItem('carepilot_cookie_consent', 'all');
+          setCookieVisible(false);
+          notify('Cookie preferences saved.');
+        }}
+        onEssentialOnly={() => {
+          localStorage.setItem('carepilot_cookie_consent', 'essential');
+          setCookieVisible(false);
+          notify('Essential-only cookies saved.');
+        }}
+        onDismiss={() => {
+          localStorage.setItem('carepilot_cookie_consent', 'dismissed');
+          setCookieVisible(false);
+        }}
+      />
 
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>

@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Sparkles, X, Send, Volume2 } from 'lucide-react';
+import { Sparkles, X, Send, Volume2, Square } from 'lucide-react';
 import { apiRequest } from '../api/client';
-import { speakText } from '../utils/speech';
+import { speakText, stopSpeaking } from '../utils/speech';
 
 const QUICK_CHIPS = [
   'Daily care briefing',
@@ -15,18 +15,40 @@ export default function FloatingChatbot({ lang = 'en', notify }) {
   const [messages, setMessages] = useState([
     {
       role: 'assistant',
-      text: 'Hi! I am Care Pilot AI. Ask me about medications, vitals, caregiver duties, diet, or emergency details.',
+      text: 'Hi! I am Care Pilot AI. Ask me about medications, vitals, caregiver duties, appointments, diet, or emergency details.',
     },
   ]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
+  const [speakingIdx, setSpeakingIdx] = useState(null);
   const endRef = useRef(null);
 
   useEffect(() => {
     if (open && endRef.current) {
       endRef.current.scrollIntoView({ behavior: 'smooth' });
     }
-  }, [messages, open]);
+  }, [messages, open, loading]);
+
+  useEffect(() => {
+    return () => stopSpeaking();
+  }, []);
+
+  function handleToggleSpeak(idx, text) {
+    if (speakingIdx === idx) {
+      stopSpeaking();
+      setSpeakingIdx(null);
+      return;
+    }
+    const ok = speakText(text, lang, {
+      onStart: () => setSpeakingIdx(idx),
+      onEnd: () => setSpeakingIdx(null),
+    });
+    if (ok) {
+      setSpeakingIdx(idx);
+    } else if (notify) {
+      notify('Voice synthesis is not supported in this browser.');
+    }
+  }
 
   async function sendMessage(text) {
     const trimmed = (text || input).trim();
@@ -34,12 +56,20 @@ export default function FloatingChatbot({ lang = 'en', notify }) {
     setMessages((prev) => [...prev, { role: 'user', text: trimmed }]);
     setInput('');
     setLoading(true);
+    const minThinkingDelay = new Promise((resolve) => setTimeout(resolve, 950));
     try {
-      const res = await apiRequest('/api/ai/chat', { method: 'POST', body: { message: trimmed } });
+      const [res] = await Promise.all([
+        apiRequest('/api/ai/chat', { method: 'POST', body: { message: trimmed } }),
+        minThinkingDelay,
+      ]);
       setMessages((prev) => [...prev, { role: 'assistant', text: res.reply }]);
     } catch (err) {
+      await minThinkingDelay;
       if (notify) notify(err.message);
-      setMessages((prev) => [...prev, { role: 'assistant', text: `Sorry, I couldn't fetch that: ${err.message}` }]);
+      setMessages((prev) => [
+        ...prev,
+        { role: 'assistant', text: `Sorry, I couldn't fetch that: ${err.message}` },
+      ]);
     } finally {
       setLoading(false);
     }
@@ -51,15 +81,19 @@ export default function FloatingChatbot({ lang = 'en', notify }) {
         <div className="chatbot-panel" role="dialog" aria-label="Care Pilot AI Chatbot">
           <div className="chatbot-header">
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <Sparkles size={18} color="#b84e31" />
+              <Sparkles size={18} color="#d97757" />
               <div>
-                <div style={{ fontWeight: 700, fontSize: '0.98rem', lineHeight: 1.1 }}>Care Pilot AI</div>
-                <div style={{ fontSize: '0.75rem', opacity: 0.78 }}>Live care assistant</div>
+                <div style={{ fontWeight: 700, fontSize: '0.96rem', lineHeight: 1.1 }}>Care Pilot AI</div>
+                <div style={{ fontSize: '0.74rem', opacity: 0.78 }}>Live care assistant</div>
               </div>
             </div>
             <button
               className="chatbot-close"
-              onClick={() => setOpen(false)}
+              onClick={() => {
+                stopSpeaking();
+                setSpeakingIdx(null);
+                setOpen(false);
+              }}
               aria-label="Close AI Chatbot"
             >
               <X size={17} />
@@ -86,15 +120,31 @@ export default function FloatingChatbot({ lang = 'en', notify }) {
                 {m.role === 'assistant' && idx > 0 && (
                   <button
                     className="chatbot-speak"
-                    onClick={() => speakText(m.text, lang)}
-                    title="Read aloud"
+                    onClick={() => handleToggleSpeak(idx, m.text)}
+                    title={speakingIdx === idx ? 'Stop reading' : 'Read aloud'}
                   >
-                    <Volume2 size={13} /> Speak
+                    {speakingIdx === idx ? (
+                      <>
+                        <Square size={12} fill="currentColor" /> Stop
+                      </>
+                    ) : (
+                      <>
+                        <Volume2 size={13} /> Speak
+                      </>
+                    )}
                   </button>
                 )}
               </div>
             ))}
-            {loading && <div className="chatbot-bubble assistant">Thinking...</div>}
+            {loading && (
+              <div className="chatbot-bubble assistant chatbot-thinking" aria-label="AI is thinking">
+                <span className="typing-dots">
+                  <span />
+                  <span />
+                  <span />
+                </span>
+              </div>
+            )}
             <div ref={endRef} />
           </div>
 
@@ -123,7 +173,7 @@ export default function FloatingChatbot({ lang = 'en', notify }) {
         onClick={() => setOpen((v) => !v)}
         aria-label={open ? 'Close AI Chatbot' : 'Open AI Chatbot'}
       >
-        {open ? <X size={20} /> : <Sparkles size={20} />}
+        {open ? <X size={19} /> : <Sparkles size={19} />}
         <span>{open ? 'Close' : 'Care Pilot AI'}</span>
       </button>
     </div>
