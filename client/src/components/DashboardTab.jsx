@@ -416,15 +416,6 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
               <HeartPulse size={24} /> Blood Pressure & Glucose Meter
             </h2>
           </div>
-          <div className="row-actions">
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => setActiveVitalMode((m) => (m === 'both' ? null : 'both'))}
-            >
-              <Plus size={16} /> {activeVitalMode === 'both' ? 'Close Form' : 'Log New Reading'}
-            </button>
-          </div>
         </div>
 
         <div className="meter-grid">
