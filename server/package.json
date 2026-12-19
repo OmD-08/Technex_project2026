@@ -1,7 +1,7 @@
 {
-  "name": "caresync-server",
+  "name": "carepilot-server",
   "version": "1.0.0",
-  "description": "Express + MongoDB/Mongoose backend for CareSync R3 Elder Care Platform",
+  "description": "Express + MongoDB/Mongoose backend for Care Pilot R3 Elder Care Platform",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",

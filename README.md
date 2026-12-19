@@ -1,9 +1,9 @@
-# CareSync — Home-Based Elder Care Coordination & Daily Assistance Platform
+# Care Pilot — Home-Based Elder Care Coordination & Daily Assistance Platform
 
 > **TECHNEX-26 CSI Hackathon (Round 2)**  
 > **Problem Statement ID (PS ID): R3** — *Home-Based Elder Care Coordination and Daily Assistance Platform*
 
-CareSync is a full-stack **MERN** (**M**ongoDB / Mongoose, **E**xpress.js, **R**eact, **N**ode.js) platform designed with a calm, editorial **Deep Forest Teal (`#183330`) & Crisp White** aesthetic inspired by FitLab.nl. It brings family caregivers together to coordinate daily elder care, medications, handovers, vitals, and emergency response in one privacy-conscious workspace.
+Care Pilot is a full-stack **MERN** (**M**ongoDB / Mongoose, **E**xpress.js, **R**eact, **N**ode.js) platform designed with a bold, editorial **FitLab.nl-inspired (`#000000` / `#DBDBDB` / `#ECECEC` / `#B84E31` / `#6C98A3`)** aesthetic and kinetic motion effects. It brings family caregivers together to coordinate daily elder care, medications, handovers, vitals, and emergency response in one privacy-conscious workspace.
 
 ---
 
@@ -48,4 +48,4 @@ npm run dev:server
 npm run dev:client
 ```
 
-Demo caregiver credentials (for Sign In modal): `om@caresync.in` / `care123` (or use **Quick Switch** in the top bar).
+Demo caregiver credentials (for Sign In modal): `om@carepilot.in` / `care123` (or use **Quick Switch** in the top bar).

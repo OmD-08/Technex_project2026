@@ -47,7 +47,7 @@ function createSeedData() {
       {
         _id: 'mem-1',
         name: 'Om Deshmukh',
-        email: 'om@caresync.in',
+        email: 'om@carepilot.in',
         passwordHash: defaultHash,
         relation: 'Son (Primary Coordinator)',
         role: 'Primary Caregiver',
@@ -66,7 +66,7 @@ function createSeedData() {
       {
         _id: 'mem-2',
         name: 'Priya Deshmukh',
-        email: 'priya@caresync.in',
+        email: 'priya@carepilot.in',
         passwordHash: defaultHash,
         relation: 'Daughter',
         role: 'Family Caregiver',
@@ -85,7 +85,7 @@ function createSeedData() {
       {
         _id: 'mem-3',
         name: 'Kartik Deshmukh',
-        email: 'kartik@caresync.in',
+        email: 'kartik@carepilot.in',
         passwordHash: defaultHash,
         relation: 'Grandson',
         role: 'Family Caregiver',
@@ -104,7 +104,7 @@ function createSeedData() {
       {
         _id: 'mem-4',
         name: 'Dr. Arvind Kulkarni',
-        email: 'doctor@caresync.in',
+        email: 'doctor@carepilot.in',
         passwordHash: defaultHash,
         relation: 'Family Physician',
         role: 'Doctor / Viewer',

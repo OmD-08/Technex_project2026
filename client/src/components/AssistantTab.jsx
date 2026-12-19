@@ -16,7 +16,7 @@ export default function AssistantTab({ lang, notify }) {
   const [messages, setMessages] = useState([
     {
       role: 'assistant',
-      text: 'Hello! I am CareSync AI Care Assistant. I read your live medications, vitals, caregiver duties, and health plans to help coordinate care safely. Ask me anything or tap a quick prompt below.',
+      text: 'Hello! I am Care Pilot AI Care Assistant. I read your live medications, vitals, caregiver duties, and health plans to help coordinate care safely. Ask me anything or tap a quick prompt below.',
     },
   ]);
   const [input, setInput] = useState('');

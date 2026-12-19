@@ -89,7 +89,7 @@ router.get('/monthly', async (_req, res) => {
 router.get('/monthly/csv', async (_req, res) => {
   const r = await buildMonthlyReport();
   const rows = [
-    ['CareSync R3 Monthly Care Report', r.monthLabel],
+    ['Care Pilot R3 Monthly Care Report', r.monthLabel],
     ['Elder', `${r.elderName} (Age ${r.elderAge})`],
     ['Generated At', r.generatedAt],
     [],
@@ -108,7 +108,7 @@ router.get('/monthly/csv', async (_req, res) => {
   ];
   const csv = rows.map((row) => row.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-  res.setHeader('Content-Disposition', 'attachment; filename="CareSync_R3_Monthly_Report.csv"');
+  res.setHeader('Content-Disposition', 'attachment; filename="CarePilot_R3_Monthly_Report.csv"');
   res.send(csv);
 });
 

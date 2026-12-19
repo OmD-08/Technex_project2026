@@ -92,7 +92,7 @@ router.post('/chat', async (req, res) => {
   const reply = sections.join('\n\n');
   res.json({
     reply,
-    disclaimer: 'CareSync AI provides care-coordination insights from your family logs and is not a substitute for professional medical advice.',
+    disclaimer: 'Care Pilot AI provides care-coordination insights from your family logs and is not a substitute for professional medical advice.',
     insights: {
       missedMeds: missedMeds.length,
       lowStock: lowStock.length,

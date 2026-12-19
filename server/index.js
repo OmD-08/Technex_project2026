@@ -28,7 +28,7 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 app.get('/api/health-check', (_req, res) => {
   res.json({
     ok: true,
-    app: 'CareSync — Home-Based Elder Care Coordination Platform',
+    app: 'Care Pilot — Home-Based Elder Care Coordination Platform',
     psId: 'R3',
     dbMode: getDbMode(),
     timestamp: new Date().toISOString(),
@@ -69,7 +69,7 @@ app.use((err, _req, res, _next) => {
 async function start() {
   await connectDB();
   app.listen(PORT, () => {
-    console.log(`CareSync R3 MERN server running on http://localhost:${PORT} [${getDbMode()}]`);
+    console.log(`Care Pilot R3 MERN server running on http://localhost:${PORT} [${getDbMode()}]`);
   });
 }
 

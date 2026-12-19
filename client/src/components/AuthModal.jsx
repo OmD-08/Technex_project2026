@@ -4,7 +4,7 @@ import { apiRequest, setToken } from '../api/client';
 
 export default function AuthModal({ members, currentUser, onClose, onAuthSuccess, notify }) {
   const [mode, setMode] = useState('switch');
-  const [email, setEmail] = useState('om@caresync.in');
+  const [email, setEmail] = useState('om@carepilot.in');
   const [password, setPassword] = useState('care123');
   const [reg, setReg] = useState({ name: '', email: '', password: '', relation: '', role: 'Family Caregiver', phone: '' });
   const [error, setError] = useState('');

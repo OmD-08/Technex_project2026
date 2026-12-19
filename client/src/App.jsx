@@ -124,7 +124,7 @@ export default function App() {
       {/* FitLab-Style Sticky Pill Navigation */}
       <header className={`fit-nav ${scrolled ? 'scrolled' : ''}`}>
         <div className="fit-wordmark" onClick={() => goTo('dashboard')}>
-          <span>CARESYNC<span className="colon">:</span></span>
+          <span>CARE PILOT<span className="colon">:</span></span>
           <span className="fit-ps-pill">PS ID R3</span>
         </div>
 
@@ -252,8 +252,8 @@ export default function App() {
       {menuOpen && (
         <div className="fit-menu-overlay" role="dialog" aria-modal="true" aria-label="Navigation menu">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', maxWidth: 1280, width: '100%', margin: '0 auto' }}>
-            <div className="display-font" style={{ fontSize: '1.5rem' }}>
-              CARESYNC<span style={{ color: '#b84e31' }}>:</span> NAVIGATION
+            <div className="display-font" style={{ fontSize: '1.65rem' }}>
+              CARE PILOT<span style={{ color: '#b84e31' }}>:</span> NAVIGATION
             </div>
             <button className="fit-pill" onClick={() => setMenuOpen(false)}>
               <X size={16} /> Close

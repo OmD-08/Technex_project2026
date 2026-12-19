@@ -23,7 +23,7 @@ export default function ReportsTab({ notify }) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'CareSync_R3_Monthly_Report.csv';
+      a.download = 'CarePilot_R3_Monthly_Report.csv';
       a.click();
       URL.revokeObjectURL(url);
       notify('Monthly report CSV downloaded');

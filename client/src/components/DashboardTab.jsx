@@ -17,11 +17,11 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  if (!dashboard) return <div className="card">Loading CareSync R3 dashboard...</div>;
+  if (!dashboard) return <div className="card">Loading Care Pilot R3 dashboard...</div>;
   const { elder, counters, latestVital, recentActivity } = dashboard;
 
   function speakBriefing() {
-    const summary = `CareSync daily briefing for ${elder?.name || 'your elder'}. ${counters.takenMeds} of ${counters.totalMeds} medications taken, ${counters.missedMeds} missed, and ${counters.lowStockMeds} low stock alerts. ${counters.completedDuties} of ${counters.totalDuties} family duties are completed. Latest blood pressure is ${latestVital?.systolic || 128} over ${latestVital?.diastolic || 80}, and blood sugar is ${latestVital?.bloodSugar || 118}.`;
+    const summary = `Care Pilot daily briefing for ${elder?.name || 'your elder'}. ${counters.takenMeds} of ${counters.totalMeds} medications taken, ${counters.missedMeds} missed, and ${counters.lowStockMeds} low stock alerts. ${counters.completedDuties} of ${counters.totalDuties} family duties are completed. Latest blood pressure is ${latestVital?.systolic || 128} over ${latestVital?.diastolic || 80}, and blood sugar is ${latestVital?.bloodSugar || 118}.`;
     const ok = speakText(summary, lang);
     notify(ok ? 'Reading daily care briefing aloud...' : 'Voice synthesis is not supported in this browser.');
   }
@@ -197,7 +197,7 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
             AI Care Intelligence & Monthly Insights
           </div>
           <h2 style={{ fontSize: 'clamp(1.7rem, 3vw, 2.5rem)', margin: '0.35rem 0 0.55rem', color: '#ffffff' }}>
-            ASK CARESYNC AI OR EXPORT REPORTS
+            ASK CARE PILOT AI OR EXPORT REPORTS
           </h2>
           <p style={{ fontSize: '0.92rem', opacity: 0.92 }}>
             Instant drug-interaction checks, missed-dose guidance, caregiver accountability charts, and one-click CSV/PDF monthly care reports.

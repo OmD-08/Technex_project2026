@@ -64,11 +64,11 @@ async function seedMongoIfEmpty() {
     const cleaned = items.map(({ _id, ...rest }) => rest);
     await Model.insertMany(cleaned);
   }
-  console.log('Seeded initial CareSync R3 data into MongoDB.');
+  console.log('Seeded initial Care Pilot R3 data into MongoDB.');
 }
 
 async function connectDB() {
-  const uri = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/caresync_r3';
+  const uri = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/carepilot_r3';
   try {
     await mongoose.connect(uri, { serverSelectionTimeoutMS: 2000 });
     useMongo = true;

@@ -1,6 +1,6 @@
 export const TRANSLATIONS = {
   en: {
-    appName: 'CareSync',
+    appName: 'Care Pilot',
     tagline: 'Home-Based Elder Care Coordination',
     sos: 'SOS Alert',
     elderlyMode: 'Large Text',
@@ -34,7 +34,7 @@ export const TRANSLATIONS = {
     triggerSosNow: 'Send Emergency SOS to All Family',
   },
   hi: {
-    appName: 'केयरसिंक (CareSync)',
+    appName: 'केयर पायलट (Care Pilot)',
     tagline: 'घरेलू बुजुर्ग देखभाल समन्वय मंच',
     sos: 'आपातकालीन SOS',
     elderlyMode: 'बड़ा टेक्स्ट',
@@ -68,7 +68,7 @@ export const TRANSLATIONS = {
     triggerSosNow: 'सभी परिवार को SOS भेजें',
   },
   mr: {
-    appName: 'केअरसिंक (CareSync)',
+    appName: 'केअर पायलट (Care Pilot)',
     tagline: 'घरगुती ज्येष्ठ नागरिक काळजी समन्वय',
     sos: 'तातडीचा SOS',
     elderlyMode: 'मोठा मजकूर',

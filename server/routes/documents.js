@@ -60,7 +60,7 @@ router.get('/:id/download', requirePermission('viewDocuments'), async (req, res)
   }
   // Generate a clean downloadable summary for seeded sample records
   const summary = [
-    'CareSync R3 — Medical Document Record',
+    'Care Pilot R3 — Medical Document Record',
     '====================================',
     `Title: ${doc.title}`,
     `Category: ${doc.category}`,
