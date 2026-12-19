@@ -84,4 +84,30 @@ router.post('/register', async (req, res) => {
   res.status(201).json({ token, user: sanitizeMember(member) });
 });
 
+router.delete('/members/:id', async (req, res) => {
+  const members = await store.find('members');
+  if (members.length <= 1) {
+    return res.status(400).json({ error: 'Cannot delete the last remaining family account.' });
+  }
+  const target = members.find((m) => String(m._id) === String(req.params.id));
+  if (!target) {
+    return res.status(404).json({ error: 'Account not found.' });
+  }
+
+  await store.deleteById('members', req.params.id);
+  await store.logActivity(`Deleted account: ${target.name} (${target.role})`, 'auth', req.user?.name || 'System');
+
+  const remaining = members.filter((m) => String(m._id) !== String(req.params.id));
+  const deletedSelf = req.user && String(req.user._id) === String(target._id);
+  const nextUser = deletedSelf ? remaining[0] : req.user;
+
+  res.json({
+    deleted: true,
+    deletedId: target._id,
+    deletedSelf,
+    user: sanitizeMember(nextUser),
+    token: deletedSelf && nextUser ? signToken(nextUser) : undefined,
+  });
+});
+
 module.exports = router;

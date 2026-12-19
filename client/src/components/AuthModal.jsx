@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, ShieldCheck, UserPlus, LogIn, Users } from 'lucide-react';
+import { X, ShieldCheck, UserPlus, LogIn, Users, Trash2 } from 'lucide-react';
 import { apiRequest, setToken } from '../api/client';
 
 export default function AuthModal({ members, currentUser, onClose, onAuthSuccess, notify }) {
@@ -7,6 +7,7 @@ export default function AuthModal({ members, currentUser, onClose, onAuthSuccess
   const [email, setEmail] = useState('om@carepilot.in');
   const [password, setPassword] = useState('care123');
   const [reg, setReg] = useState({ name: '', email: '', password: '', relation: '', role: 'Family Caregiver', phone: '' });
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -19,6 +20,23 @@ export default function AuthModal({ members, currentUser, onClose, onAuthSuccess
       onAuthSuccess(data.user);
       notify(`Switched to ${data.user.name} (${data.user.role})`);
       onClose();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleDeleteAccount(member) {
+    setLoading(true);
+    setError('');
+    try {
+      const data = await apiRequest(`/api/auth/members/${member._id}`, { method: 'DELETE' });
+      if (data.token) setToken(data.token);
+      setConfirmDeleteId(null);
+      onAuthSuccess(data.user);
+      notify(`Deleted account: ${member.name}`);
+      if (data.deletedSelf) onClose();
     } catch (err) {
       setError(err.message);
     } finally {
@@ -64,7 +82,7 @@ export default function AuthModal({ members, currentUser, onClose, onAuthSuccess
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal-card" onClick={(e) => e.stopPropagation()}>
         <div className="card-header">
-          <h3 className="card-title"><ShieldCheck size={20} /> Family Access & Caregiver Switch</h3>
+          <h3 className="card-title"><ShieldCheck size={20} /> Account & Caregiver Access</h3>
           <button className="btn btn-secondary btn-sm" onClick={onClose} aria-label="Close modal">
             <X size={16} />
           </button>
@@ -72,13 +90,13 @@ export default function AuthModal({ members, currentUser, onClose, onAuthSuccess
 
         <div className="row-actions" style={{ marginBottom: '1rem' }}>
           <button className={`btn btn-sm ${mode === 'switch' ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setMode('switch')}>
-            <Users size={15} /> Quick Switch
+            <Users size={15} /> Accounts
           </button>
           <button className={`btn btn-sm ${mode === 'login' ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setMode('login')}>
             <LogIn size={15} /> Sign In
           </button>
           <button className={`btn btn-sm ${mode === 'register' ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setMode('register')}>
-            <UserPlus size={15} /> Add Member
+            <UserPlus size={15} /> Add Account
           </button>
         </div>
 
@@ -86,22 +104,60 @@ export default function AuthModal({ members, currentUser, onClose, onAuthSuccess
 
         {mode === 'switch' && (
           <div className="item-list">
-            <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
-              Test role-based privacy controls instantly by switching active family member (demo password for login: <code>care123</code>).
+            <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)' }}>
+              Switch active family account or permanently delete an account below (demo password: <code>care123</code>).
             </p>
-            {members.map((m) => (
-              <div key={m._id} className="list-row">
-                <div>
-                  <strong>{m.name}</strong> {currentUser?._id === m._id && <span className="badge badge-success">Active</span>}
-                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                    {m.role} • {m.relation} • {m.email}
+            {members.map((m) => {
+              const isConfirming = confirmDeleteId === m._id;
+              return (
+                <div key={m._id} className="list-row" style={{ alignItems: 'center' }}>
+                  <div>
+                    <strong>{m.name}</strong> {currentUser?._id === m._id && <span className="badge badge-success">Active</span>}
+                    <div style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
+                      {m.role} • {m.relation} • {m.email}
+                    </div>
+                  </div>
+                  <div className="row-actions">
+                    {isConfirming ? (
+                      <>
+                        <button
+                          className="btn btn-danger btn-sm"
+                          disabled={loading}
+                          onClick={() => handleDeleteAccount(m)}
+                        >
+                          Confirm Delete
+                        </button>
+                        <button
+                          className="btn btn-secondary btn-sm"
+                          disabled={loading}
+                          onClick={() => setConfirmDeleteId(null)}
+                        >
+                          Cancel
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <button
+                          className="btn btn-primary btn-sm"
+                          disabled={loading || currentUser?._id === m._id}
+                          onClick={() => handleSwitch(m._id)}
+                        >
+                          {currentUser?._id === m._id ? 'Current' : 'Switch'}
+                        </button>
+                        <button
+                          className="btn btn-danger btn-sm"
+                          disabled={loading || members.length <= 1}
+                          onClick={() => setConfirmDeleteId(m._id)}
+                          title={members.length <= 1 ? 'At least one account must remain' : `Delete ${m.name}'s account`}
+                        >
+                          <Trash2 size={14} /> Delete
+                        </button>
+                      </>
+                    )}
                   </div>
                 </div>
-                <button className="btn btn-primary btn-sm" disabled={loading || currentUser?._id === m._id} onClick={() => handleSwitch(m._id)}>
-                  {currentUser?._id === m._id ? 'Current' : 'Switch'}
-                </button>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
 
@@ -155,7 +211,7 @@ export default function AuthModal({ members, currentUser, onClose, onAuthSuccess
               </div>
             </div>
             <button className="btn btn-primary" type="submit" disabled={loading}>
-              {loading ? 'Creating...' : 'Create & Switch to Member'}
+              {loading ? 'Creating...' : 'Create & Switch to Account'}
             </button>
           </form>
         )}
