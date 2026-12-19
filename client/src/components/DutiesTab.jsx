@@ -163,11 +163,10 @@ export default function DutiesTab({ members, onDataChanged, notify }) {
                       <span className={`badge ${duty.status === 'completed' ? 'badge-success' : duty.status === 'escalated' ? 'badge-danger' : duty.status === 'reassigned' ? 'badge-info' : 'badge-warning'}`}>
                         {duty.status}
                       </span>
-                      <span className="badge badge-neutral">{duty.priority} priority</span>
                       <span className="badge badge-neutral">Due {duty.deadline}</span>
                     </div>
                     <div style={{ fontSize: '0.84rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>
-                      Assigned to: <strong>{duty.assignedTo}</strong> • Backup: {duty.backupCaregiver} • Auto-escalate after {duty.escalationMinutes || 30}m
+                      Assigned to: <strong>{duty.assignedTo}</strong>
                     </div>
                     {duty.handoverNote && (
                       <div style={{ fontSize: '0.84rem', marginTop: '0.35rem' }}>
@@ -232,26 +231,8 @@ export default function DutiesTab({ members, onDataChanged, notify }) {
               </select>
             </div>
             <div className="field">
-              <label>Backup Caregiver</label>
-              <select className="select" value={form.backupCaregiver} onChange={(e) => setForm({ ...form, backupCaregiver: e.target.value })}>
-                {members.map((m) => <option key={m._id} value={m.name}>{m.name}</option>)}
-              </select>
-            </div>
-            <div className="field">
               <label>Deadline</label>
               <input className="input" placeholder="e.g. 05:00 PM" value={form.deadline} onChange={(e) => setForm({ ...form, deadline: e.target.value })} required />
-            </div>
-            <div className="field">
-              <label>Priority</label>
-              <select className="select" value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value })}>
-                <option value="high">High</option>
-                <option value="medium">Medium</option>
-                <option value="low">Low</option>
-              </select>
-            </div>
-            <div className="field">
-              <label>No-Response Escalation (mins)</label>
-              <input className="input" type="number" min="5" value={form.escalationMinutes} onChange={(e) => setForm({ ...form, escalationMinutes: e.target.value })} />
             </div>
           </div>
           <div className="field">
