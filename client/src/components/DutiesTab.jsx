@@ -145,7 +145,7 @@ export default function DutiesTab({ members, onDataChanged, notify }) {
           <div>
             <h2 className="card-title">Duties, Handovers & Escalation Alerts</h2>
             <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
-              Use "Can't do it" for instant backup handover, or trigger a No-Response Escalation Alert when a deadline is missed.
+              Track caregiver duties, leave shift handover notes, or trigger an Escalation Alert when a deadline is missed.
             </p>
           </div>
         </div>
@@ -156,8 +156,8 @@ export default function DutiesTab({ members, onDataChanged, notify }) {
           <div className="item-list">
             {data.duties.map((duty) => (
               <div key={duty._id} className="list-row" style={{ flexDirection: 'column', gap: '0.7rem' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%', gap: '1rem', flexWrap: 'wrap' }}>
-                  <div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', gap: '1rem', flexWrap: 'wrap' }}>
+                  <div style={{ flex: '1 1 320px', minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
                       <strong>{duty.title}</strong>
                       <span className={`badge ${duty.status === 'completed' ? 'badge-success' : duty.status === 'escalated' ? 'badge-danger' : duty.status === 'reassigned' ? 'badge-info' : 'badge-warning'}`}>
@@ -181,19 +181,14 @@ export default function DutiesTab({ members, onDataChanged, notify }) {
                     )}
                   </div>
 
-                  <div className="row-actions">
+                  <div className="row-actions" style={{ flexShrink: 0 }}>
                     <button className={`btn btn-sm ${duty.status === 'completed' ? 'btn-success' : 'btn-primary'}`} onClick={() => toggleComplete(duty._id)}>
                       <CheckCircle2 size={14} /> {duty.status === 'completed' ? 'Completed' : 'Mark Done'}
                     </button>
                     {duty.status !== 'completed' && (
-                      <>
-                        <button className="btn btn-warning btn-sm" onClick={() => handleCantDoIt(duty._id)}>
-                          <RefreshCcw size={14} /> Can't do it
-                        </button>
-                        <button className="btn btn-danger btn-sm" onClick={() => handleNoResponseEscalation(duty._id)}>
-                          <BellRing size={14} /> Escalate
-                        </button>
-                      </>
+                      <button className="btn btn-danger btn-sm" onClick={() => handleNoResponseEscalation(duty._id)}>
+                        <BellRing size={14} /> Escalate
+                      </button>
                     )}
                     <button className="btn btn-secondary btn-sm" onClick={() => setNoteDrafts((p) => ({ ...p, [duty._id]: duty.handoverNote || '' }))}>
                       <MessageSquare size={14} /> Note
