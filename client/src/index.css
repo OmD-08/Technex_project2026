@@ -3442,3 +3442,283 @@ table.data-table th {
   border-color: #faf6ee;
   transform: scale(1.06);
 }
+
+/* ===== Polished Blood Pressure & Glucose Meter Cards ===== */
+.meter-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px !important;
+  padding: 1.65rem 1.75rem !important;
+  border: 1px solid var(--chrome-border) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 10px 26px rgba(14, 14, 15, 0.06) !important;
+  transition: transform 0.22s var(--motion-pop), border-color 0.2s ease, box-shadow 0.22s ease !important;
+}
+
+.meter-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+}
+
+.meter-card.meter-bp::before {
+  background: linear-gradient(90deg, #b84e31 0%, #d88367 100%);
+}
+
+.meter-card.meter-glucose::before {
+  background: linear-gradient(90deg, #4b7d89 0%, #7aa7b3 100%);
+}
+
+.meter-card:hover {
+  transform: translateY(-3px) !important;
+  box-shadow: 0 18px 36px rgba(14, 14, 15, 0.1) !important;
+}
+
+.meter-card.is-active {
+  border-color: var(--swatch-brand) !important;
+  box-shadow: 0 0 0 3px rgba(184, 78, 49, 0.18), 0 16px 32px rgba(14, 14, 15, 0.08) !important;
+}
+
+.meter-reading {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+
+.meter-gauge {
+  margin: 0.85rem 0 0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.meter-gauge-track {
+  position: relative;
+  height: 7px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #3b8d6e 0%, #6eb896 55%, #d99b3c 78%, #b84e31 100%);
+  opacity: 0.85;
+}
+
+.meter-gauge-dot {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 3px solid #0e0e0f;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
+}
+
+.meter-gauge-dot.warn {
+  border-color: #b84e31;
+}
+
+.meter-gauge-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.meter-tap-hint {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+/* ===== Polished, Uncluttered Medicine Timetable & Stock ===== */
+.med-progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 0.35rem;
+}
+
+.med-progress-bar {
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(17, 17, 17, 0.1);
+  overflow: hidden;
+}
+
+[data-theme='dark'] .med-progress-bar {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.med-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #1b6b4b 0%, #3aa376 100%);
+  transition: width 0.35s var(--motion-ease);
+}
+
+.med-progress-pct {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.med-timetable {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem !important;
+}
+
+.med-row-wrap {
+  background: var(--surface) !important;
+  border: 1px solid var(--chrome-border) !important;
+  border-left: 4px solid rgba(17, 17, 17, 0.18) !important;
+  border-radius: 16px !important;
+  padding: 1.05rem 1.25rem !important;
+  box-shadow: 0 4px 14px rgba(14, 14, 15, 0.04) !important;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease !important;
+}
+
+.med-row-wrap:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(14, 14, 15, 0.08) !important;
+}
+
+.med-row-wrap.is-taken {
+  background: var(--surface) !important;
+  border-left-color: #1b6b4b !important;
+}
+
+.med-row-wrap.is-low:not(.is-taken) {
+  background: var(--surface) !important;
+  border-left-color: #b84e31 !important;
+}
+
+.med-row-main {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 1rem !important;
+  flex-wrap: wrap;
+}
+
+.med-info {
+  flex: 1 1 280px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.med-time-tag {
+  font-size: 0.78rem !important;
+  font-weight: 600 !important;
+  color: var(--text-muted) !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.med-name-line {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.med-name {
+  font-size: 1.08rem !important;
+}
+
+.med-dosage {
+  font-size: 0.86rem !important;
+  color: var(--text-muted);
+}
+
+.med-instructions {
+  font-size: 0.84rem !important;
+  color: var(--text-muted);
+}
+
+.med-right-blocks {
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.65rem !important;
+  flex-shrink: 0;
+}
+
+.med-stock-pill {
+  min-width: 132px;
+  padding: 0.5rem 0.75rem;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.med-stock-pill.low {
+  border-color: rgba(184, 78, 49, 0.4);
+  background: var(--danger-bg);
+}
+
+.med-stock-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+}
+
+.med-stock-top strong {
+  color: var(--text);
+}
+
+.med-stock-pill.low .med-stock-top strong {
+  color: var(--danger);
+}
+
+.med-stock-top span {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.med-stock-track {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(17, 17, 17, 0.12);
+  overflow: hidden;
+}
+
+.med-stock-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #1b6b4b;
+}
+
+.med-stock-pill.low .med-stock-fill {
+  background: #b84e31;
+}
+
+.med-content-btn {
+  height: 36px;
+  padding: 0 0.8rem !important;
+  border-radius: 999px !important;
+  border: 1px solid var(--border) !important;
+  background: transparent !important;
+  color: var(--text) !important;
+  font-size: 0.82rem !important;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+}
+
+.med-content-btn:hover,
+.med-content-btn.active {
+  background: var(--bg) !important;
+  border-color: var(--text) !important;
+}

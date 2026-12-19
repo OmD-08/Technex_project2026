@@ -421,12 +421,12 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
         <div className="meter-grid">
           {/* Blood Pressure Big Card */}
           <div
-            className="meter-card meter-bp"
+            className={`meter-card meter-bp ${activeVitalMode === 'bp' ? 'is-active' : ''}`}
             onClick={() => setActiveVitalMode((m) => (m === 'bp' ? null : 'bp'))}
           >
             <div className="meter-card-top">
               <div className="meter-icon bp-icon">
-                <HeartPulse size={26} />
+                <HeartPulse size={24} />
               </div>
               <span className={`badge ${bpHigh ? 'badge-danger' : 'badge-success'}`}>
                 {bpHigh ? 'Elevated — Check Doctor' : 'Normal Range'}
@@ -439,20 +439,34 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
               <span className="meter-unit">mmHg</span>
             </div>
 
+            <div className="meter-gauge" aria-hidden="true">
+              <div className="meter-gauge-track">
+                <span
+                  className={`meter-gauge-dot ${bpHigh ? 'warn' : 'ok'}`}
+                  style={{ left: `${Math.min(94, Math.max(8, (((latestVital?.systolic || 125) - 90) / 90) * 100))}%` }}
+                />
+              </div>
+              <div className="meter-gauge-labels">
+                <span>90</span>
+                <span>Target &lt; 140</span>
+                <span>180</span>
+              </div>
+            </div>
+
             <div className="meter-footer">
               <span>Heart Rate: <strong>{latestVital?.heartRate || 72} bpm</strong></span>
-              <span>Updated: {latestVital?.recordedAt || 'Today'}</span>
+              <span className="meter-tap-hint">Tap to update • {latestVital?.recordedAt || 'Today'}</span>
             </div>
           </div>
 
           {/* Glucose Meter Big Card */}
           <div
-            className="meter-card meter-glucose"
+            className={`meter-card meter-glucose ${activeVitalMode === 'glucose' ? 'is-active' : ''}`}
             onClick={() => setActiveVitalMode((m) => (m === 'glucose' ? null : 'glucose'))}
           >
             <div className="meter-card-top">
               <div className="meter-icon glucose-icon">
-                <Droplets size={26} />
+                <Droplets size={24} />
               </div>
               <span className={`badge ${sugarHigh ? 'badge-warning' : 'badge-success'}`}>
                 {sugarHigh ? 'Slightly High' : 'Within Target'}
@@ -465,9 +479,23 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
               <span className="meter-unit">mg/dL</span>
             </div>
 
+            <div className="meter-gauge" aria-hidden="true">
+              <div className="meter-gauge-track">
+                <span
+                  className={`meter-gauge-dot ${sugarHigh ? 'warn' : 'ok'}`}
+                  style={{ left: `${Math.min(94, Math.max(8, (((latestVital?.bloodSugar || 115) - 70) / 130) * 100))}%` }}
+                />
+              </div>
+              <div className="meter-gauge-labels">
+                <span>70</span>
+                <span>Target &lt; 140</span>
+                <span>200</span>
+              </div>
+            </div>
+
             <div className="meter-footer">
               <span>SpO2: <strong>{latestVital?.spo2 || 98}%</strong> • Weight: <strong>{latestVital?.weight || 64} kg</strong></span>
-              <span>Updated: {latestVital?.recordedAt || 'Today'}</span>
+              <span className="meter-tap-hint">Tap to update • {latestVital?.recordedAt || 'Today'}</span>
             </div>
           </div>
         </div>
@@ -663,6 +691,21 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
           </form>
         )}
 
+        {/* Clean Daily Progress Bar */}
+        {counters.totalMeds > 0 && (
+          <div className="med-progress-wrap">
+            <div className="med-progress-bar">
+              <div
+                className="med-progress-fill"
+                style={{ width: `${Math.round((counters.takenMeds / counters.totalMeds) * 100)}%` }}
+              />
+            </div>
+            <span className="med-progress-pct">
+              {counters.takenMeds}/{counters.totalMeds} taken ({Math.round((counters.takenMeds / counters.totalMeds) * 100)}%)
+            </span>
+          </div>
+        )}
+
         <div className="med-timetable">
           {medications.length === 0 ? (
             <div className="card" style={{ fontSize: '1.05rem' }}>No medicines scheduled yet.</div>
@@ -707,35 +750,42 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
                       )}
                     </div>
 
-                    {/* Right Side: Content Block + Restock Block side by side */}
+                    {/* Right Side: Compact Stock Pill + Clean Details Toggle */}
                     <div className="med-right-blocks">
+                      <div className={`med-stock-pill ${isLow ? 'low' : 'ok'}`}>
+                        <div className="med-stock-top">
+                          <strong>{daysLeft}d left</strong>
+                          <span>{med.stockCount} tabs</span>
+                        </div>
+                        <div className="med-stock-track">
+                          <div
+                            className="med-stock-fill"
+                            style={{ width: `${Math.min(100, Math.max(10, (Number(med.stockCount) / 30) * 100))}%` }}
+                          />
+                        </div>
+                      </div>
+
+                      {isLow && (
+                        <button
+                          type="button"
+                          className="btn btn-primary btn-sm"
+                          disabled={isBusy}
+                          onClick={() => quickRestock(med)}
+                        >
+                          <RefreshCw size={13} /> +15
+                        </button>
+                      )}
+
                       <button
                         type="button"
                         className={`med-content-btn ${isExpanded ? 'active' : ''}`}
                         onClick={() => setExpandedMedId(isExpanded ? null : med._id)}
                         aria-expanded={isExpanded}
                       >
-                        <Info size={16} />
-                        <span>Content</span>
-                        {isExpanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                        <Info size={15} />
+                        <span>Details</span>
+                        {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
                       </button>
-
-                      <div className="med-stock-box">
-                        <div className={`stock-days-badge ${isLow ? 'low' : 'ok'}`}>
-                          <strong>{daysLeft} {daysLeft === 1 ? 'day' : 'days'} left to restock</strong>
-                          <span>Stock: {med.stockCount} tablets remaining</span>
-                        </div>
-                        {isLow && (
-                          <button
-                            type="button"
-                            className="btn btn-primary btn-sm"
-                            disabled={isBusy}
-                            onClick={() => quickRestock(med)}
-                          >
-                            <RefreshCw size={14} /> +15 Restock
-                          </button>
-                        )}
-                      </div>
                     </div>
                   </div>
 
