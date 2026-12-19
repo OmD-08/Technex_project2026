@@ -20,6 +20,7 @@ import ActivityTab from './components/ActivityTab';
 import AssistantTab from './components/AssistantTab';
 import ReportsTab from './components/ReportsTab';
 import PrivacyTab from './components/PrivacyTab';
+import FloatingChatbot from './components/FloatingChatbot';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -265,6 +266,8 @@ export default function App() {
           notify={notify}
         />
       )}
+
+      <FloatingChatbot lang={lang} notify={notify} />
 
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>
