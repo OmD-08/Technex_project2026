@@ -131,8 +131,8 @@ export default function App() {
           >
             <Menu size={20} />
           </button>
-          <div className="fit-wordmark" onClick={() => goTo('dashboard')}>
-            <span>CARE PILOT<span className="colon">:</span></span>
+          <div className="fit-wordmark fit-wordmark-img" onClick={() => goTo('dashboard')}>
+            <img src="/care-pilot-logo.jpg" alt="Care Pilot" className="nav-logo-img" />
           </div>
         </div>
 
@@ -171,9 +171,9 @@ export default function App() {
           <div className="drawer-backdrop" onClick={() => setDrawerOpen(false)} />
           <aside className="side-drawer hover-group" role="dialog" aria-modal="true" aria-label="Navigation menu">
             <div className="drawer-header">
-              <strong className="display-font" style={{ fontSize: '1.2rem' }}>
-                CARE PILOT<span style={{ color: '#b84e31' }}>:</span>
-              </strong>
+              <div className="drawer-logo-wrap" onClick={() => goTo('dashboard')}>
+                <img src="/care-pilot-logo.jpg" alt="Care Pilot" className="drawer-logo-img" />
+              </div>
               <button className="btn btn-secondary btn-sm" onClick={() => setDrawerOpen(false)} aria-label="Close navigation">
                 <X size={16} />
               </button>

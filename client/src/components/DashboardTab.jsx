@@ -50,9 +50,9 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
             transition: 'transform 0.08s linear',
           }}
         >
-          <span className="badge" style={{ background: 'rgba(255,255,255,0.12)', color: '#ececec', padding: '0.4rem 1rem' }}>
-            Home-Based Elder Care Coordination
-          </span>
+          <div className="hero-logo-badge">
+            <img src="/care-pilot-logo.jpg" alt="Care Pilot Logo" className="hero-logo-img" />
+          </div>
 
           <h1 className="fit-hero-title">
             <RevealText text="CARE PILOT" />
