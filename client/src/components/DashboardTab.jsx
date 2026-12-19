@@ -55,11 +55,11 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
           </span>
 
           <h1 className="fit-hero-title">
-            <RevealText text="Simple, Calm Elder Care" />
+            <RevealText text="CARE PILOT" />
           </h1>
 
           <p className="fit-hero-sub">
-            Everything your family needs to care for <strong>{elder?.name}</strong> (Age {elder?.age}, Blood {elder?.bloodGroup}) — organized into clear, stress-free sections below.
+            Your family's unified command center for medications, caregiver handovers, live vitals, and instant emergency response.
           </p>
 
           <div className="row-actions" style={{ marginTop: '0.75rem', gap: '1.75rem' }}>
