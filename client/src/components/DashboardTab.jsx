@@ -55,13 +55,7 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
           className="fit-hero-inner"
           style={{ gap: '1.35rem' }}
         >
-          <span className="badge" style={{ background: 'rgba(255,255,255,0.1)', color: '#ececec', padding: '0.38rem 0.95rem' }}>
-            Home-Based Elder Care Coordination
-          </span>
-
-          <h1 className="fit-hero-title">
-            <RevealText text="Simple, Calm Elder Care" />
-          </h1>
+          <img src="/care-pilot-logo-light.png" alt="Care Pilot" className="hero-logo-img" />
 
           <p className="fit-hero-sub" style={{ maxWidth: '50ch', opacity: 0.88 }}>
             Organize daily routines, medications, appointments, and family handovers in one quiet, shared space.

@@ -165,7 +165,11 @@ export default function App() {
             onClick={() => goTo('dashboard', { resetScroll: true })}
             aria-label="Care Pilot Home"
           >
-            <img src="/care-pilot-logo.jpg" alt="Care Pilot" className="brand-logo-img" />
+            <img
+              src={theme === 'dark' ? '/care-pilot-logo-light.png' : '/care-pilot-logo.png'}
+              alt="Care Pilot"
+              className="brand-logo-img"
+            />
           </button>
         </div>
 
@@ -215,9 +219,18 @@ export default function App() {
           <div className="drawer-backdrop" onClick={() => setDrawerOpen(false)} />
           <aside className="side-drawer" role="dialog" aria-modal="true" aria-label="Navigation menu">
             <div className="drawer-header">
-              <strong className="display-font" style={{ fontSize: '1.15rem' }}>
-                CARE PILOT
-              </strong>
+              <button
+                type="button"
+                className="brand-logo-btn"
+                onClick={() => goTo('dashboard', { resetScroll: true })}
+                aria-label="Care Pilot Home"
+              >
+                <img
+                  src={theme === 'dark' ? '/care-pilot-logo-light.png' : '/care-pilot-logo.png'}
+                  alt="Care Pilot"
+                  className="brand-logo-img"
+                />
+              </button>
               <button className="btn btn-secondary btn-sm" onClick={() => setDrawerOpen(false)} aria-label="Close navigation">
                 <X size={16} />
               </button>

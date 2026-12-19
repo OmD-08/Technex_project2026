@@ -213,17 +213,64 @@ button, input, select, textarea {
   width: auto;
   display: block;
   object-fit: contain;
-  mix-blend-mode: multiply;
 }
 
 [data-theme='dark'] .brand-logo-btn {
-  background: #f3ede2;
-  padding: 3px 10px;
-  border-radius: 8px;
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
 }
 
 [data-theme='dark'] .brand-logo-img {
-  height: 30px;
+  height: 36px;
+}
+
+.fit-wordmark-clean {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  background: transparent;
+  padding: 0.15rem 0.25rem;
+  transition: transform var(--motion-fast) var(--motion-pop);
+}
+
+.fit-wordmark-clean:hover {
+  transform: scale(0.97);
+}
+
+.nav-logo-img {
+  height: 2.5rem;
+  width: auto;
+  display: block;
+  object-fit: contain;
+}
+
+.drawer-logo-clean {
+  background: transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+
+.drawer-logo-img {
+  height: 2.25rem;
+  width: auto;
+  display: block;
+  object-fit: contain;
+}
+
+.preloader-logo-img {
+  height: clamp(4.2rem, 9vw, 6.8rem);
+  width: auto;
+  display: block;
+  object-fit: contain;
+}
+
+.hero-logo-img {
+  height: clamp(4rem, 8vw, 6.2rem);
+  width: auto;
+  display: block;
+  object-fit: contain;
 }
 
 .fit-wordmark .colon {
