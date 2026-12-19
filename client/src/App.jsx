@@ -125,7 +125,6 @@ export default function App() {
       <header className={`fit-nav ${scrolled ? 'scrolled' : ''}`}>
         <div className="fit-wordmark" onClick={() => goTo('dashboard')}>
           <span>CARE PILOT<span className="colon">:</span></span>
-          <span className="fit-ps-pill">PS ID R3</span>
         </div>
 
         <div className="fit-nav-pills">
@@ -270,7 +269,7 @@ export default function App() {
           </div>
 
           <div style={{ maxWidth: 1280, width: '100%', margin: '0 auto', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem', borderTop: '1px solid rgba(236,236,236,0.16)', paddingTop: '1rem', fontSize: '0.84rem', color: '#9a9a9a' }}>
-            <span>TECHNEX-26 CSI Hackathon • Problem Statement R3</span>
+            <span>Care Pilot • Family Care Coordination Platform</span>
             <span style={{ color: '#b89431' }}>Home-Based Elder Care Coordination & Daily Assistance</span>
           </div>
         </div>

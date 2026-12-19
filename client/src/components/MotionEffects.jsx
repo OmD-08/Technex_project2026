@@ -111,7 +111,7 @@ export function Preloader() {
   return (
     <div className="fit-preloader" aria-hidden="true">
       <div className="fit-preloader-logo">
-        CARE PILOT<span>:</span> R3
+        CARE PILOT<span>:</span>
       </div>
     </div>
   );

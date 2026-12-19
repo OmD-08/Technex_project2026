@@ -41,7 +41,7 @@ export default function ReportsTab({ notify }) {
           <div>
             <h2 className="card-title"><FileBarChart2 size={20} /> Monthly Care Report — {report.monthLabel}</h2>
             <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
-              PS ID: {report.psId} • Patient: <strong>{report.elderName}</strong> (Age {report.elderAge}) • Generated {new Date(report.generatedAt).toLocaleString()}
+              Patient: <strong>{report.elderName}</strong> (Age {report.elderAge}) • Generated {new Date(report.generatedAt).toLocaleString()}
             </p>
           </div>
           <div className="row-actions no-print">

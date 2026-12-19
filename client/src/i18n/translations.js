@@ -21,7 +21,7 @@ export const TRANSLATIONS = {
       reports: 'Monthly Reports',
       privacy: 'Privacy & Consent',
     },
-    heroEyebrow: 'TECHNEX-26 • PROBLEM STATEMENT R3',
+    heroEyebrow: 'CARE PILOT • FAMILY ELDER CARE',
     heroWelcome: 'Coordinated, calm daily care for',
     heroSub: 'Unified routines, medication tracking, caregiver handovers, vitals, and instant emergency response — built with privacy-first family controls.',
     counters: {
@@ -55,7 +55,7 @@ export const TRANSLATIONS = {
       reports: 'मासिक रिपोर्ट',
       privacy: 'गोपनीयता और सहमति',
     },
-    heroEyebrow: 'TECHNEX-26 • समस्या कथन R3',
+    heroEyebrow: 'केयर पायलट • घरेलू बुजुर्ग देखभाल',
     heroWelcome: 'सुव्यवस्थित और सुरक्षित दैनिक देखभाल:',
     heroSub: 'दवाइयों, दिनचर्या, पारिवारिक जिम्मेदारी हस्तांतरण, स्वास्थ्य जांच और आपातकालीन मदद के लिए एक सुरक्षित मंच।',
     counters: {
@@ -89,7 +89,7 @@ export const TRANSLATIONS = {
       reports: 'मासिक अहवाल',
       privacy: 'गोपनीयता व संमती',
     },
-    heroEyebrow: 'TECHNEX-26 • समस्या विधान R3',
+    heroEyebrow: 'केअर पायलट • ज्येष्ठ नागरिक काळजी',
     heroWelcome: 'सुलभ आणि सुरक्षित दैनंदिन काळजी:',
     heroSub: 'औषधे, दिनचर्या, जबाबदारी हस्तांतरण, आरोग्य नोंदी आणि तातडीच्या मदतीसाठी गोपनीयतेवर आधारित कुटुंब मंच.',
     counters: {

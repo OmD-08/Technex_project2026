@@ -17,7 +17,7 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  if (!dashboard) return <div className="card">Loading Care Pilot R3 dashboard...</div>;
+  if (!dashboard) return <div className="card">Loading Care Pilot dashboard...</div>;
   const { elder, counters, latestVital, recentActivity } = dashboard;
 
   function speakBriefing() {
@@ -31,7 +31,7 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
     : 9.8;
 
   const tickerItems = [
-    `PS ID: R3 • HOME-BASED ELDER CARE`,
+    `CARE PILOT • HOME-BASED ELDER CARE`,
     `PATIENT: ${elder?.name || 'MRS. SAVITA DESHMUKH'} (AGE ${elder?.age || 72})`,
     `BLOOD GROUP: ${elder?.bloodGroup || 'B+'}`,
     `ALLERGIES: ${(elder?.allergies || []).join(', ') || 'NONE'}`,
@@ -51,7 +51,7 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
           <div className="fit-rating-pill">
             <Star size={16} fill="#b89431" color="#b89431" />
             <span className="fit-rating-score">{adherenceScore}</span>
-            <span style={{ opacity: 0.7 }}>/10 Care Score • PS ID: R3</span>
+            <span style={{ opacity: 0.7 }}>/10 Care Score</span>
           </div>
 
           <h1 className="fit-hero-title">
