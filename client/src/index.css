@@ -589,26 +589,77 @@ button, input, select, textarea {
 }
 
 .workspace {
-  max-width: 1480px;
+  max-width: 1380px;
   width: 100%;
   margin: 0 auto;
   padding: 0 1.25rem 2.5rem;
-  display: grid;
-  grid-template-columns: 272px 1fr;
-  gap: var(--grid-gap);
+  display: block;
   flex: 1;
 }
 
-.sidebar {
-  position: sticky;
-  top: 78px;
-  align-self: start;
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 105;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(4px);
+  animation: fadeInBackdrop 0.22s var(--motion-ease);
+}
+
+@keyframes fadeInBackdrop {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.side-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: min(320px, 86vw);
+  z-index: 110;
   background: var(--surface);
-  border-radius: var(--radius);
-  padding: 0.85rem;
+  color: var(--text);
+  padding: 1.25rem 1rem 2rem;
+  box-shadow: var(--shadow-lg);
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 3px;
+  animation: drawerSlideIn 0.3s var(--motion-ease);
+}
+
+@keyframes drawerSlideIn {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+
+.drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.25rem 0.5rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.4rem;
+}
+
+.left-menu-btn {
+  width: 2.9rem;
+  height: 2.9rem;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  background: var(--swatch-off-white);
+  color: #000000;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform var(--motion-fast) var(--motion-pop), background var(--motion-fast);
+}
+
+.left-menu-btn:hover {
+  background: #ffffff;
+  transform: scale(0.95);
 }
 
 .nav-section-label {

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   LayoutDashboard, Pill, Users, CalendarClock, HeartPulse, Utensils,
   ShieldAlert, FolderLock, Activity, Sparkles, FileBarChart2, Lock,
-  Sun, Moon, Type, UserCircle2
+  Sun, Moon, Type, UserCircle2, Menu, X
 } from 'lucide-react';
 import { apiRequest } from './api/client';
 import { TRANSLATIONS } from './i18n/translations';
@@ -26,6 +26,7 @@ export default function App() {
   const [theme, setTheme] = useState(() => localStorage.getItem('caresync_theme') || 'light');
   const [elderlyMode, setElderlyMode] = useState(() => localStorage.getItem('caresync_elderly') === 'true');
   const [scrolled, setScrolled] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [dashboard, setDashboard] = useState(null);
   const [members, setMembers] = useState([]);
   const [currentUser, setCurrentUser] = useState(null);
@@ -110,6 +111,7 @@ export default function App() {
 
   function goTo(tabId) {
     setActiveTab(tabId);
+    setDrawerOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -117,10 +119,20 @@ export default function App() {
     <div className="app-shell">
       <Preloader />
 
-      {/* Minimal Top Bar — No Menu Button, No Language Translator */}
+      {/* Minimal Top Bar with Left 3-Line Drawer Toggle */}
       <header className={`fit-nav ${scrolled ? 'scrolled' : ''}`}>
-        <div className="fit-wordmark" onClick={() => goTo('dashboard')}>
-          <span>CARE PILOT<span className="colon">:</span></span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
+          <button
+            className="left-menu-btn"
+            onClick={() => setDrawerOpen(true)}
+            aria-label="Open navigation menu"
+            title="Open navigation menu"
+          >
+            <Menu size={20} />
+          </button>
+          <div className="fit-wordmark" onClick={() => goTo('dashboard')}>
+            <span>CARE PILOT<span className="colon">:</span></span>
+          </div>
         </div>
 
         <div className="fit-nav-pills">
@@ -152,34 +164,48 @@ export default function App() {
         </div>
       </header>
 
-      {/* Main Workspace */}
-      <div className="workspace">
-        <aside className="sidebar hover-group">
-          {navGroups.map((group) => (
-            <React.Fragment key={group.label}>
-              <div className="nav-section-label">{group.label}</div>
-              {group.items.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <button
-                    key={item.id}
-                    className={`nav-item hover-group-item ${activeTab === item.id ? 'active' : ''}`}
-                    onClick={() => goTo(item.id)}
-                  >
-                    <span className="nav-item-left">
-                      <Icon size={16} />
-                      <span>{item.label}</span>
-                    </span>
-                    {item.badge ? (
-                      <span className={`nav-badge ${item.danger ? 'danger' : ''}`}>{item.badge}</span>
-                    ) : null}
-                  </button>
-                );
-              })}
-            </React.Fragment>
-          ))}
-        </aside>
+      {/* Slide-out Left Navigation Drawer (opens only when tapped) */}
+      {drawerOpen && (
+        <>
+          <div className="drawer-backdrop" onClick={() => setDrawerOpen(false)} />
+          <aside className="side-drawer hover-group" role="dialog" aria-modal="true" aria-label="Navigation menu">
+            <div className="drawer-header">
+              <strong className="display-font" style={{ fontSize: '1.2rem' }}>
+                CARE PILOT<span style={{ color: '#b84e31' }}>:</span>
+              </strong>
+              <button className="btn btn-secondary btn-sm" onClick={() => setDrawerOpen(false)} aria-label="Close navigation">
+                <X size={16} />
+              </button>
+            </div>
+            {navGroups.map((group) => (
+              <React.Fragment key={group.label}>
+                <div className="nav-section-label">{group.label}</div>
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <button
+                      key={item.id}
+                      className={`nav-item hover-group-item ${activeTab === item.id ? 'active' : ''}`}
+                      onClick={() => goTo(item.id)}
+                    >
+                      <span className="nav-item-left">
+                        <Icon size={17} />
+                        <span>{item.label}</span>
+                      </span>
+                      {item.badge ? (
+                        <span className={`nav-badge ${item.danger ? 'danger' : ''}`}>{item.badge}</span>
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </React.Fragment>
+            ))}
+          </aside>
+        </>
+      )}
 
+      {/* Full-Width Clean Main Workspace */}
+      <div className="workspace">
         <main className="main-content" key={activeTab}>
           {activeTab === 'dashboard' && (
             <DashboardTab
