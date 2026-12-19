@@ -1,0 +1,10 @@
+{
+  "name": "CareSync R3 — Elder Care Coordination",
+  "short_name": "CareSync R3",
+  "description": "Home-Based Elder Care Coordination and Daily Assistance Platform (TECHNEX-26 PS ID: R3)",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#183330",
+  "theme_color": "#183330",
+  "icons": []
+}

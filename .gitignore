@@ -1,0 +1,93 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+serviceAccountKey.json
+
+# OS & System Files
+.DS_Store
+Thumbs.db
+Desktop.ini
+ehthumbs.db
+
+# Editors & IDEs
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs & Temp Files
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+tmp/
+temp/
+
+# Node.js / Frontend (React, Next.js, Vite, etc.)
+node_modules/
+dist/
+build/
+out/
+.next/
+.nuxt/
+.svelte-kit/
+.vercel/
+.turbo/
+.cache/
+coverage/
+*.tsbuildinfo
+
+# Python / ML
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.Python
+venv/
+.venv/
+env/
+ENV/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+*.h5
+*.ckpt
+*.pt
+*.pth
+
+# Databases
+*.sqlite
+*.sqlite3
+*.db
+server/data/db.json
+server/uploads/*
+!server/uploads/.gitkeep
+
+# Documents, Spreadsheets & Archives
+*.pdf
+*.xls
+*.xlsx
+*.xlsm
+*.xlsb
+*.ods
+*.csv
+*.doc
+*.docx
+*.odt
+*.ppt
+*.pptx
+*.odp
+*.zip
+*.tar
+*.tar.gz
+*.rar
+*.7z
