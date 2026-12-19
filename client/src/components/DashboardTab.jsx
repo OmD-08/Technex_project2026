@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import {
   Pill, CalendarClock, PhoneCall, Activity, ShieldAlert, FolderLock,
   FileBarChart2, Lock, Volume2, Square, Check, HeartPulse, Droplets,
-  UserCheck, Clock, RefreshCw, Plus, Pencil, Info, ChevronDown, ChevronUp
+  UserCheck, Clock, RefreshCw, Plus, Pencil, Info, ChevronDown, ChevronUp,
+  CalendarPlus
 } from 'lucide-react';
 import { apiRequest } from '../api/client';
 import { speakText, stopSpeaking } from '../utils/speech';
@@ -139,10 +140,66 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
     }
   }
 
+  function openDeviceCalendar() {
+    const doctorName = elder?.primaryDoctor?.name || 'Primary Doctor';
+    const hospital = elder?.primaryDoctor?.hospital || 'Clinic / Hospital';
+    const doctorPhone = elder?.primaryDoctor?.phone || '';
+    const start = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    start.setHours(10, 30, 0, 0);
+    const end = new Date(start.getTime() + 60 * 60 * 1000);
+
+    const fmt = (d) =>
+      d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+
+    const ics = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Care Pilot//Doctor Appointment//EN',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH',
+      'BEGIN:VEVENT',
+      `UID:carepilot-appt-${Date.now()}@carepilot.app`,
+      `DTSTAMP:${fmt(new Date())}`,
+      `DTSTART:${fmt(start)}`,
+      `DTEND:${fmt(end)}`,
+      `SUMMARY:Doctor Appointment — ${doctorName}`,
+      `LOCATION:${hospital}`,
+      `DESCRIPTION:Elder Care Checkup for ${elder?.name || 'Patient'}. Doctor: ${doctorName} ${doctorPhone}. Carry latest vitals & medication list.`,
+      'BEGIN:VALARM',
+      'TRIGGER:-PT30M',
+      'ACTION:DISPLAY',
+      'DESCRIPTION:Doctor appointment reminder (30 mins)',
+      'END:VALARM',
+      'END:VEVENT',
+      'END:VCALENDAR',
+    ].join('\r\n');
+
+    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'CarePilot_Doctor_Appointment.ics';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    notify?.('Opened calendar event — open it to mark the doctor appointment in your device Calendar app.');
+  }
+
   return (
     <div className="elder-dashboard">
       {/* 1. Simple, Calm Welcome Hero */}
       <section className="fit-hero theme-dark elder-hero">
+        <button
+          type="button"
+          className="hero-calendar-icon-btn"
+          onClick={openDeviceCalendar}
+          title="Open device calendar to mark doctor's appointment"
+          aria-label="Open device calendar to mark doctor's appointment"
+        >
+          <CalendarPlus size={20} />
+        </button>
+
         <div className="fit-hero-inner" style={{ gap: '1.2rem' }}>
           <img src="/care-pilot-logo-light.png" alt="Care Pilot" className="hero-logo-img" />
 

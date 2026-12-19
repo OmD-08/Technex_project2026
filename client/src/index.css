@@ -3410,3 +3410,29 @@ table.data-table th {
     position: static;
   }
 }
+
+/* Icon-Only Device Calendar Button inside Dark Hero Box */
+.hero-calendar-icon-btn {
+  position: absolute;
+  top: 1.15rem;
+  right: 1.15rem;
+  z-index: 5;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(250, 246, 238, 0.28);
+  background: rgba(250, 246, 238, 0.1);
+  color: #faf6ee;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: transform var(--motion-fast) var(--motion-pop), background var(--motion-fast), color var(--motion-fast), border-color var(--motion-fast);
+}
+
+.hero-calendar-icon-btn:hover {
+  background: #faf6ee;
+  color: #0e0e0f;
+  border-color: #faf6ee;
+  transform: scale(1.06);
+}
