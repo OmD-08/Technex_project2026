@@ -60,6 +60,8 @@ router.get('/', async (_req, res) => {
       familyCount: members.length,
     },
     latestVital,
+    medications,
+    duties,
     recentActivity: sortedLogs.slice(0, 8),
   });
 });

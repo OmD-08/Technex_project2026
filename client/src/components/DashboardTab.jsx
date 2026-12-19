@@ -1,21 +1,54 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Pill, ClipboardCheck, CalendarClock, AlertTriangle,
-  PhoneCall, Activity, ShieldAlert, FolderLock,
-  FileBarChart2, Lock, Volume2, Square
+  Pill, CalendarClock, PhoneCall, Activity, ShieldAlert, FolderLock,
+  FileBarChart2, Lock, Volume2, Square, Check, HeartPulse, Droplets,
+  UserCheck, Clock, RefreshCw, Plus, Pencil, Info, ChevronDown, ChevronUp
 } from 'lucide-react';
+import { apiRequest } from '../api/client';
 import { speakText, stopSpeaking } from '../utils/speech';
-import { RevealText, OdometerNumber, FitButton } from './MotionEffects';
 
-export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS, notify }) {
+function getDaysRemaining(med) {
+  const stock = Math.max(0, Number(med.stockCount) || 0);
+  const sched = `${med.schedule || ''} ${med.timeSlot || ''}`.toLowerCase();
+  const dosesPerDay = sched.includes('twice') || sched.includes('2x') || sched.includes('morning & night') || sched.includes('morning & evening') ? 2 : 1;
+  return Math.floor(stock / dosesPerDay);
+}
+
+export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS, onDataChanged, notify }) {
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [busyMedId, setBusyMedId] = useState(null);
+  const [expandedMedId, setExpandedMedId] = useState(null);
+  const [showQuickAdd, setShowQuickAdd] = useState(false);
+  const [newMed, setNewMed] = useState({
+    name: '',
+    dosage: '',
+    schedule: '08:00 AM',
+    timeSlot: 'Morning',
+    stockCount: 15,
+    activeIngredient: '',
+    instructions: '',
+  });
 
   useEffect(() => {
     return () => stopSpeaking();
   }, []);
 
-  if (!dashboard) return <div className="card">Loading Care Pilot dashboard...</div>;
-  const { elder, counters, latestVital, recentActivity } = dashboard;
+  if (!dashboard) {
+    return (
+      <div className="card" style={{ padding: '2.5rem', textAlign: 'center', fontSize: '1.1rem' }}>
+        Loading your daily care dashboard...
+      </div>
+    );
+  }
+
+  const { elder, counters, latestVital, medications = [], duties = [], recentActivity = [] } = dashboard;
+
+  // Pick the primary active/pending duty to highlight who is on duty right now
+  const activeDuties = duties.filter((d) => d.status !== 'completed');
+  const primaryDuty = activeDuties[0] || duties[0] || null;
+
+  const bpHigh = latestVital && (latestVital.systolic >= 140 || latestVital.diastolic >= 90);
+  const sugarHigh = latestVital && latestVital.bloodSugar >= 140;
 
   function toggleBriefing() {
     if (isSpeaking) {
@@ -24,7 +57,10 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
       notify('Stopped daily care briefing.');
       return;
     }
-    const summary = `Care Pilot daily briefing for ${elder?.name || 'your elder'}. ${counters.takenMeds} of ${counters.totalMeds} medications taken, ${counters.missedMeds} missed, and ${counters.lowStockMeds} low stock alerts. ${counters.completedDuties} of ${counters.totalDuties} family duties are completed. Latest blood pressure is ${latestVital?.systolic || 128} over ${latestVital?.diastolic || 80}, and blood sugar is ${latestVital?.bloodSugar || 118}.`;
+    const onDutyText = primaryDuty
+      ? `${primaryDuty.assignedTo} is on duty for ${primaryDuty.title}.`
+      : 'All family duties are up to date.';
+    const summary = `Hello ${elder?.name || ''}. ${onDutyText} ${counters.takenMeds} of ${counters.totalMeds} medicines are taken today. Latest blood pressure is ${latestVital?.systolic || 128} over ${latestVital?.diastolic || 80}, and blood sugar is ${latestVital?.bloodSugar || 118}.`;
     const ok = speakText(summary, lang, {
       onStart: () => setIsSpeaking(true),
       onEnd: () => setIsSpeaking(false),
@@ -37,255 +73,502 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
     }
   }
 
+  async function toggleMedicineTaken(med) {
+    if (busyMedId) return;
+    const nextStatus = med.status === 'taken' ? 'pending' : 'taken';
+    setBusyMedId(med._id);
+    try {
+      await apiRequest(`/api/medications/${med._id}/status`, {
+        method: 'PATCH',
+        body: { status: nextStatus },
+      });
+      notify(nextStatus === 'taken' ? `Marked ${med.name} as taken` : `Marked ${med.name} as pending`);
+      if (onDataChanged) await onDataChanged();
+    } catch (err) {
+      notify(err.message);
+    } finally {
+      setBusyMedId(null);
+    }
+  }
+
+  async function quickRestock(med) {
+    if (busyMedId) return;
+    setBusyMedId(med._id);
+    try {
+      await apiRequest(`/api/medications/${med._id}/refill`, {
+        method: 'PATCH',
+        body: { units: 15 },
+      });
+      notify(`Restocked ${med.name} (+15 tablets)`);
+      if (onDataChanged) await onDataChanged();
+    } catch (err) {
+      notify(err.message);
+    } finally {
+      setBusyMedId(null);
+    }
+  }
+
+  async function handleQuickAddMed(e) {
+    e.preventDefault();
+    if (!newMed.name.trim() || !newMed.dosage.trim()) return;
+    setBusyMedId('new');
+    try {
+      await apiRequest('/api/medications', {
+        method: 'POST',
+        body: {
+          ...newMed,
+          stockCount: Number(newMed.stockCount) || 15,
+        },
+      });
+      notify(`Added ${newMed.name} to timetable`);
+      setNewMed({
+        name: '',
+        dosage: '',
+        schedule: '08:00 AM',
+        timeSlot: 'Morning',
+        stockCount: 15,
+        activeIngredient: '',
+        instructions: '',
+      });
+      setShowQuickAdd(false);
+      if (onDataChanged) await onDataChanged();
+    } catch (err) {
+      notify(err.message);
+    } finally {
+      setBusyMedId(null);
+    }
+  }
+
   return (
-    <>
-      {/* SECTION 1: Clean, Calm Hero */}
-      <section
-        className="fit-hero theme-dark"
-        style={{
-          minHeight: '56vh',
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'center',
-          padding: '4rem 2.5rem',
-          borderRadius: '14px',
-        }}
-      >
-        <div
-          className="fit-hero-inner"
-          style={{ gap: '1.35rem' }}
-        >
+    <div className="elder-dashboard">
+      {/* 1. Simple, Calm Welcome Hero */}
+      <section className="fit-hero theme-dark elder-hero">
+        <div className="fit-hero-inner" style={{ gap: '1.2rem' }}>
           <img src="/care-pilot-logo-light.png" alt="Care Pilot" className="hero-logo-img" />
 
-          <p className="fit-hero-sub" style={{ maxWidth: '50ch', opacity: 0.88 }}>
+          <p className="fit-hero-sub" style={{ maxWidth: '50ch', opacity: 0.9 }}>
             Organize daily routines, medications, appointments, and family handovers in one quiet, shared space.
           </p>
 
-          <div className="row-actions" style={{ marginTop: '0.5rem', justifyContent: 'center' }}>
+          <div className="row-actions" style={{ marginTop: '0.35rem', justifyContent: 'center' }}>
             <button
               type="button"
-              className={`btn ${isSpeaking ? 'btn-warning' : 'btn-secondary'}`}
+              className={`btn elder-btn ${isSpeaking ? 'btn-warning' : 'btn-secondary'}`}
               onClick={toggleBriefing}
               style={!isSpeaking ? { background: '#faf6ee', color: '#0e0e0f', borderColor: 'transparent' } : undefined}
             >
-              {isSpeaking ? <Square size={15} fill="currentColor" /> : <Volume2 size={16} />}
+              {isSpeaking ? <Square size={17} fill="currentColor" /> : <Volume2 size={18} />}
               {isSpeaking ? 'Stop Daily Briefing' : t.quickVoice}
             </button>
           </div>
         </div>
       </section>
 
-      {/* SECTION 2: Today's Live Counters */}
-      <section className="scroll-section">
-        <div className="section-heading-row">
+      {/* 2. BLOCK 1: Person Allotted for Duty Today */}
+      <section className="elder-block">
+        <div className="elder-block-header">
           <div>
-            <div className="section-eyebrow">01 • Daily Status</div>
-            <h2 className="section-title">Today's Care Overview</h2>
-            <p className="section-desc">
-              See today's care progress at a glance — select any card below to view or update details.
-            </p>
+            <div className="section-eyebrow">Who Is Helping Today</div>
+            <h2 className="elder-block-title">
+              <UserCheck size={24} /> Person Allotted for Duty
+            </h2>
+          </div>
+          <button type="button" className="btn btn-secondary" onClick={() => onNavigate('duties')}>
+            View All Duties
+          </button>
+        </div>
+
+        {primaryDuty ? (
+          <div className="duty-spotlight">
+            <div className="duty-spotlight-main">
+              <div className="duty-avatar-circle" aria-hidden="true">
+                {(primaryDuty.assignedTo || 'C').slice(0, 1).toUpperCase()}
+              </div>
+              <div>
+                <div className="duty-spotlight-label">Currently Allotted Caregiver</div>
+                <div className="duty-spotlight-name">{primaryDuty.assignedTo}</div>
+                <div className="duty-spotlight-task">
+                  <strong>Duty:</strong> {primaryDuty.title}
+                </div>
+                {primaryDuty.handoverNote && (
+                  <div className="duty-spotlight-note">Note: {primaryDuty.handoverNote}</div>
+                )}
+              </div>
+            </div>
+
+            <div className="duty-spotlight-meta">
+              <div className="duty-meta-pill">
+                <Clock size={16} />
+                <span><strong>Time:</strong> {primaryDuty.deadline || 'Today'}</span>
+              </div>
+              <div className="duty-meta-pill">
+                <UserCheck size={16} />
+                <span><strong>Backup Person:</strong> {primaryDuty.backupCaregiver || 'Family'}</span>
+              </div>
+              <span className={`badge ${primaryDuty.status === 'completed' ? 'badge-success' : 'badge-warning'}`}>
+                {primaryDuty.status === 'completed' ? 'Completed' : 'On Duty Now'}
+              </span>
+            </div>
+          </div>
+        ) : (
+          <div className="card" style={{ fontSize: '1.05rem' }}>No caregiver duties assigned for today yet.</div>
+        )}
+
+        {duties.length > 1 && (
+          <div className="duty-list-grid">
+            {duties.slice(0, 4).map((d) => (
+              <div key={d._id} className="duty-mini-card" onClick={() => onNavigate('duties')}>
+                <div className="duty-mini-top">
+                  <strong className="duty-mini-person">{d.assignedTo}</strong>
+                  <span className={`badge ${d.status === 'completed' ? 'badge-success' : d.status === 'escalated' ? 'badge-danger' : 'badge-info'}`}>
+                    {d.status === 'completed' ? 'Done' : d.status}
+                  </span>
+                </div>
+                <div className="duty-mini-title">{d.title}</div>
+                <div className="duty-mini-sub">By {d.deadline || 'Today'} • Backup: {d.backupCaregiver || 'Family'}</div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* 3. BLOCK 2: Big Glucose Meter & Blood Pressure Block */}
+      <section className="elder-block">
+        <div className="elder-block-header">
+          <div>
+            <div className="section-eyebrow">Daily Health Check</div>
+            <h2 className="elder-block-title">
+              <HeartPulse size={24} /> Blood Pressure & Glucose Meter
+            </h2>
+          </div>
+          <div className="row-actions">
+            {elder?.primaryDoctor?.phone && (
+              <a href={`tel:${elder.primaryDoctor.phone}`} className="btn btn-secondary">
+                <PhoneCall size={16} /> Call {elder.primaryDoctor.name}
+              </a>
+            )}
+            <button type="button" className="btn btn-primary" onClick={() => onNavigate('vitals')}>
+              <Plus size={16} /> Log New Reading
+            </button>
           </div>
         </div>
 
-        <div className="kpi-grid" style={{ gap: '1rem' }}>
-          <div className="kpi-card" onClick={() => onNavigate('medications')} style={{ cursor: 'pointer', padding: '1.85rem' }}>
-            <div className="kpi-label"><Pill size={15} style={{ verticalAlign: '-2px' }} /> {t.counters.medsTaken}</div>
-            <div className="kpi-value" style={{ margin: '0.35rem 0' }}>
-              <OdometerNumber value={counters.takenMeds} /> / {counters.totalMeds}
+        <div className="meter-grid">
+          {/* Blood Pressure Big Card */}
+          <div className="meter-card meter-bp" onClick={() => onNavigate('vitals')}>
+            <div className="meter-card-top">
+              <div className="meter-icon bp-icon">
+                <HeartPulse size={26} />
+              </div>
+              <span className={`badge ${bpHigh ? 'badge-danger' : 'badge-success'}`}>
+                {bpHigh ? 'Elevated — Check Doctor' : 'Normal Range'}
+              </span>
             </div>
-            <div className="kpi-sub">
-              {counters.pendingMeds} pending • <strong style={{ color: counters.missedMeds ? 'var(--danger)' : 'inherit' }}>{counters.missedMeds} missed</strong>
+
+            <div className="meter-label">Blood Pressure (BP)</div>
+            <div className="meter-reading">
+              {latestVital ? `${latestVital.systolic} / ${latestVital.diastolic}` : '-- / --'}
+              <span className="meter-unit">mmHg</span>
+            </div>
+
+            <div className="meter-footer">
+              <span>Heart Rate: <strong>{latestVital?.heartRate || 72} bpm</strong></span>
+              <span>Updated: {latestVital?.recordedAt || 'Today'}</span>
             </div>
           </div>
 
-          <div className="kpi-card" onClick={() => onNavigate('duties')} style={{ cursor: 'pointer', padding: '1.85rem' }}>
-            <div className="kpi-label"><ClipboardCheck size={15} style={{ verticalAlign: '-2px' }} /> {t.counters.dutiesDone}</div>
-            <div className="kpi-value" style={{ margin: '0.35rem 0' }}>
-              <OdometerNumber value={counters.completedDuties} /> / {counters.totalDuties}
+          {/* Glucose Meter Big Card */}
+          <div className="meter-card meter-glucose" onClick={() => onNavigate('vitals')}>
+            <div className="meter-card-top">
+              <div className="meter-icon glucose-icon">
+                <Droplets size={26} />
+              </div>
+              <span className={`badge ${sugarHigh ? 'badge-warning' : 'badge-success'}`}>
+                {sugarHigh ? 'Slightly High' : 'Within Target'}
+              </span>
             </div>
-            <div className="kpi-sub">{counters.pendingDuties} pending duties</div>
-          </div>
 
-          <div className="kpi-card" onClick={() => onNavigate('routines')} style={{ cursor: 'pointer', padding: '1.85rem' }}>
-            <div className="kpi-label"><CalendarClock size={15} style={{ verticalAlign: '-2px' }} /> {t.counters.upcomingVisits}</div>
-            <div className="kpi-value" style={{ margin: '0.35rem 0' }}>
-              <OdometerNumber value={counters.upcomingAppointments} />
+            <div className="meter-label">Glucose Meter (Blood Sugar)</div>
+            <div className="meter-reading">
+              {latestVital ? latestVital.bloodSugar : '--'}
+              <span className="meter-unit">mg/dL</span>
             </div>
-            <div className="kpi-sub">Appointments & daily routines</div>
-          </div>
 
-          <div className="kpi-card" onClick={() => onNavigate('medications')} style={{ cursor: 'pointer', padding: '1.85rem' }}>
-            <div className="kpi-label"><AlertTriangle size={15} style={{ verticalAlign: '-2px' }} /> Active Alerts</div>
-            <div className="kpi-value" style={{ margin: '0.35rem 0', color: (counters.lowStockMeds + counters.escalatedDuties + counters.activeSOS) > 0 ? '#b84e31' : 'var(--success)' }}>
-              <OdometerNumber value={counters.lowStockMeds + counters.escalatedDuties + counters.activeSOS} />
+            <div className="meter-footer">
+              <span>SpO2: <strong>{latestVital?.spo2 || 98}%</strong> • Weight: <strong>{latestVital?.weight || 64} kg</strong></span>
+              <span>Updated: {latestVital?.recordedAt || 'Today'}</span>
             </div>
-            <div className="kpi-sub">{counters.lowStockMeds} low refills • {counters.escalatedDuties} escalations</div>
           </div>
         </div>
       </section>
 
-      {/* SECTION 3: Medications & Family Coordination (Pill + Sharp Editorial Pair) */}
-      <section className="scroll-section">
-        <div className="section-heading-row">
+      {/* 4. BLOCK 3: Medicine Timetable with Tick, Restock Days & Contents */}
+      <section className="elder-block">
+        <div className="elder-block-header">
           <div>
-            <div className="section-eyebrow">02 • Daily Coordination</div>
-            <h2 className="section-title">Medications, Duties & Routines</h2>
-            <p className="section-desc">
-              Keep doses safe with refill and drug-interaction checks, and coordinate shift handovers across the family.
+            <div className="section-eyebrow">Today's Medicine Schedule</div>
+            <h2 className="elder-block-title">
+              <Pill size={24} /> Medicine Timetable & Stock
+            </h2>
+            <p className="elder-block-sub">
+              Tap the tick box when a medicine is taken. ({counters.takenMeds} of {counters.totalMeds} taken today)
             </p>
+          </div>
+          <div className="row-actions">
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => setShowQuickAdd((v) => !v)}
+            >
+              <Pencil size={15} /> {showQuickAdd ? 'Close Change Form' : 'Change Timetable'}
+            </button>
+            <button type="button" className="btn btn-secondary" onClick={() => onNavigate('medications')}>
+              Manage All
+            </button>
           </div>
         </div>
 
-        <div className="fit-bento-pair" style={{ gap: '1rem' }}>
-          <div className="fit-sharp-card" style={{ minHeight: 300, padding: '2.25rem', gap: '1.5rem' }}>
-            <div>
-              <span className="kpi-label">Medication Safety</span>
-              <h3 style={{ fontSize: '1.75rem', margin: '0.5rem 0 0.75rem' }}>Medications & Refills</h3>
-              <p style={{ color: 'var(--text-muted)', lineHeight: 1.6 }}>
-                Track taken, pending, and missed doses with low-stock alerts, drug-interaction warnings, and voice reminders.
-              </p>
+        {showQuickAdd && (
+          <form className="card" onSubmit={handleQuickAddMed} style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+              <strong style={{ fontSize: '1.08rem' }}>Add / Update Medicine in Timetable</strong>
+              <span style={{ fontSize: '0.86rem', color: 'var(--text-muted)' }}>Or click "Manage All" to remove existing medicines</span>
+            </div>
+            <div className="form-grid">
+              <div className="field">
+                <label>Medicine Name</label>
+                <input
+                  className="input"
+                  placeholder="e.g. Telma 40"
+                  value={newMed.name}
+                  onChange={(e) => setNewMed({ ...newMed, name: e.target.value })}
+                  required
+                />
+              </div>
+              <div className="field">
+                <label>Dosage</label>
+                <input
+                  className="input"
+                  placeholder="e.g. 40mg (1 tablet)"
+                  value={newMed.dosage}
+                  onChange={(e) => setNewMed({ ...newMed, dosage: e.target.value })}
+                  required
+                />
+              </div>
+              <div className="field">
+                <label>Time / Schedule</label>
+                <input
+                  className="input"
+                  placeholder="e.g. 08:00 AM"
+                  value={newMed.schedule}
+                  onChange={(e) => setNewMed({ ...newMed, schedule: e.target.value })}
+                  required
+                />
+              </div>
+              <div className="field">
+                <label>Slot</label>
+                <select
+                  className="select"
+                  value={newMed.timeSlot}
+                  onChange={(e) => setNewMed({ ...newMed, timeSlot: e.target.value })}
+                >
+                  <option value="Morning">Morning</option>
+                  <option value="Afternoon">Afternoon</option>
+                  <option value="Evening">Evening</option>
+                  <option value="Night">Night</option>
+                </select>
+              </div>
+              <div className="field">
+                <label>Stock (Tablets)</label>
+                <input
+                  className="input"
+                  type="number"
+                  min="0"
+                  value={newMed.stockCount}
+                  onChange={(e) => setNewMed({ ...newMed, stockCount: e.target.value })}
+                />
+              </div>
+              <div className="field">
+                <label>Contents / Composition</label>
+                <input
+                  className="input"
+                  placeholder="e.g. Telmisartan 40mg"
+                  value={newMed.activeIngredient}
+                  onChange={(e) => setNewMed({ ...newMed, activeIngredient: e.target.value })}
+                />
+              </div>
+            </div>
+            <div className="field">
+              <label>Instructions</label>
+              <input
+                className="input"
+                placeholder="e.g. Take after breakfast with water"
+                value={newMed.instructions}
+                onChange={(e) => setNewMed({ ...newMed, instructions: e.target.value })}
+              />
             </div>
             <div className="row-actions">
-              <FitButton label="Open Medications" onClick={() => onNavigate('medications')} />
+              <button type="submit" className="btn btn-primary" disabled={busyMedId === 'new'}>
+                <Plus size={15} /> {busyMedId === 'new' ? 'Saving...' : 'Save to Timetable'}
+              </button>
+              <button type="button" className="btn btn-secondary" onClick={() => setShowQuickAdd(false)}>
+                Cancel
+              </button>
             </div>
-          </div>
+          </form>
+        )}
 
-          <div className="fit-sharp-card" style={{ minHeight: 300, padding: '2.25rem', gap: '1.5rem' }}>
-            <div>
-              <span className="kpi-label">Family Handovers & Schedule</span>
-              <h3 style={{ fontSize: '1.85rem', margin: '0.5rem 0 0.75rem' }}>Duties & Daily Routines</h3>
-              <p style={{ color: 'var(--text-muted)', lineHeight: 1.6 }}>
-                Assign clear caregiver shifts, hand over notes, reassign instantly with "Can't do it", trigger escalation alerts, and track doctor visits.
-              </p>
-            </div>
-            <div className="row-actions" style={{ gap: '1.5rem' }}>
-              <FitButton label="Family Duties" onClick={() => onNavigate('duties')} />
-              <FitButton label="Routines & Visits" onClick={() => onNavigate('routines')} />
-            </div>
-          </div>
-        </div>
-      </section>
+        <div className="med-timetable">
+          {medications.length === 0 ? (
+            <div className="card" style={{ fontSize: '1.05rem' }}>No medicines scheduled yet.</div>
+          ) : (
+            medications.map((med) => {
+              const isTaken = med.status === 'taken';
+              const isMissed = med.status === 'missed';
+              const daysLeft = getDaysRemaining(med);
+              const isLow = Number(med.stockCount) <= Number(med.refillThreshold || 5) || daysLeft <= 5;
+              const isBusy = busyMedId === med._id;
+              const isExpanded = expandedMedId === med._id;
 
-      {/* SECTION 4: Health Vitals, Wearables & Wellness (Dark Alternating Band) */}
-      <section className="dark-band theme-dark">
-        <div style={{ position: 'relative', zIndex: 2, display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
-          <div className="section-heading-row">
-            <div>
-              <div className="section-eyebrow" style={{ color: '#b89431' }}>03 • Health Monitoring</div>
-              <h2 className="section-title" style={{ color: '#ffffff' }}>Vitals, Wearables & Wellness Plan</h2>
-              <p style={{ color: '#d4d4d4', maxWidth: '58ch', marginTop: '0.4rem' }}>
-                Monitor blood pressure, blood sugar, weight trends, smartwatch readings, diet & exercise plans, vaccinations, and insurance details.
-              </p>
-            </div>
-            <a href={`tel:${elder?.primaryDoctor?.phone}`} className="fit-pill">
-              <PhoneCall size={15} /> Call {elder?.primaryDoctor?.name}
-            </a>
-          </div>
+              return (
+                <div key={med._id} className={`med-row-wrap ${isTaken ? 'is-taken' : ''} ${isLow ? 'is-low' : ''}`}>
+                  <div className="med-row-main">
+                    {/* Big 1-Tap Tick Button */}
+                    <button
+                      type="button"
+                      className={`med-tick-btn ${isTaken ? 'checked' : ''}`}
+                      onClick={() => toggleMedicineTaken(med)}
+                      disabled={isBusy}
+                      aria-label={isTaken ? `Unmark ${med.name} as taken` : `Mark ${med.name} as taken`}
+                      title={isTaken ? 'Taken — tap to undo' : 'Tap to mark as taken'}
+                    >
+                      {isTaken && <Check size={24} strokeWidth={3} />}
+                    </button>
 
-          {latestVital && (
-            <div className="grid-3" style={{ gap: '1rem' }}>
-              <div style={{ background: 'rgba(255,255,255,0.08)', padding: '1.5rem', borderRadius: '8px' }}>
-                <div style={{ fontSize: '0.82rem', textTransform: 'uppercase', color: '#cccccc', fontWeight: 700 }}>Blood Pressure</div>
-                <div className="display-font" style={{ fontSize: '2.2rem', color: '#ffffff', marginTop: '0.35rem' }}>
-                  {latestVital.systolic}/{latestVital.diastolic} <span style={{ fontSize: '1rem', fontWeight: 500 }}>mmHg</span>
-                </div>
-              </div>
-              <div style={{ background: 'rgba(255,255,255,0.08)', padding: '1.5rem', borderRadius: '8px' }}>
-                <div style={{ fontSize: '0.82rem', textTransform: 'uppercase', color: '#cccccc', fontWeight: 700 }}>Blood Sugar</div>
-                <div className="display-font" style={{ fontSize: '2.2rem', color: '#ffffff', marginTop: '0.35rem' }}>
-                  {latestVital.bloodSugar} <span style={{ fontSize: '1rem', fontWeight: 500 }}>mg/dL</span>
-                </div>
-              </div>
-              <div style={{ background: 'rgba(255,255,255,0.08)', padding: '1.5rem', borderRadius: '8px' }}>
-                <div style={{ fontSize: '0.82rem', textTransform: 'uppercase', color: '#cccccc', fontWeight: 700 }}>Weight & SpO2</div>
-                <div className="display-font" style={{ fontSize: '2.2rem', color: '#ffffff', marginTop: '0.35rem' }}>
-                  {latestVital.weight} kg <span style={{ fontSize: '1rem', fontWeight: 500 }}>• {latestVital.spo2 || 98}%</span>
-                </div>
-              </div>
-            </div>
-          )}
+                    {/* Time & Medicine Name */}
+                    <div className="med-info">
+                      <div className="med-time-tag">
+                        <Clock size={14} /> {med.timeSlot || 'Daily'} • {med.schedule}
+                      </div>
+                      <div className="med-name-line">
+                        <strong className="med-name">{med.name}</strong>
+                        <span className="med-dosage">{med.dosage}</span>
+                        <span className={`badge ${isTaken ? 'badge-success' : isMissed ? 'badge-danger' : 'badge-warning'}`}>
+                          {isTaken ? 'Taken' : isMissed ? 'Missed' : 'Pending'}
+                        </span>
+                      </div>
+                      {med.instructions && (
+                        <div className="med-instructions">{med.instructions}</div>
+                      )}
+                    </div>
 
-          <div className="row-actions" style={{ gap: '1.75rem' }}>
-            <FitButton label="Open Vitals & Wearables" onClick={() => onNavigate('vitals')} />
-            <FitButton label="Diet, Vaccines & Insurance" variant="brand" onClick={() => onNavigate('health')} />
-          </div>
-        </div>
-      </section>
+                    {/* Right Side: Content Block + Restock Block side by side */}
+                    <div className="med-right-blocks">
+                      <button
+                        type="button"
+                        className={`med-content-btn ${isExpanded ? 'active' : ''}`}
+                        onClick={() => setExpandedMedId(isExpanded ? null : med._id)}
+                        aria-expanded={isExpanded}
+                      >
+                        <Info size={16} />
+                        <span>Content</span>
+                        {isExpanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                      </button>
 
-      {/* SECTION 5: Emergency SOS & Document Vault (Terracotta Brand Band) */}
-      <section className="fit-brand-band" style={{ padding: '3.25rem 2.75rem', borderRadius: '8px' }}>
-        <div style={{ maxWidth: 620 }}>
-          <div style={{ fontSize: '0.82rem', textTransform: 'uppercase', letterSpacing: '0.14em', opacity: 0.9, fontWeight: 700 }}>
-            04 • Safety & Medical Records
-          </div>
-          <h2 className="section-title" style={{ color: '#ffffff', margin: '0.45rem 0 0.75rem' }}>
-            Emergency SOS, Rescue Guides & Document Vault
-          </h2>
-          <p style={{ fontSize: '1.02rem', opacity: 0.94, lineHeight: 1.55 }}>
-            One-tap SOS broadcast with live GPS location, direct 108/112/102 call buttons, 9 offline first-aid rescue guides, and secure storage for prescriptions and reports.
-          </p>
-        </div>
-        <div className="fit-teal-block" style={{ display: 'flex', gap: '0.85rem', flexWrap: 'wrap', padding: '1.5rem' }}>
-          <button className="fit-pill" onClick={() => onNavigate('emergency')}>
-            <ShieldAlert size={16} /> Emergency & Rescue
-          </button>
-          <button className="fit-pill active" onClick={() => onNavigate('documents')}>
-            <FolderLock size={16} /> Documents Vault
-          </button>
-        </div>
-      </section>
-
-      {/* SECTION 6: Reports, Activity & Privacy */}
-      <section className="scroll-section">
-        <div className="section-heading-row">
-          <div>
-            <div className="section-eyebrow">05 • Records & Control</div>
-            <h2 className="section-title">Reports, Activity & Privacy</h2>
-            <p className="section-desc">
-              Review care history, export monthly summaries, and control per-person privacy permissions.
-            </p>
-          </div>
-        </div>
-
-        <div className="grid-3" style={{ gap: '1.25rem' }}>
-          <div className="feature-tile">
-            <div>
-              <h3 className="card-title"><FileBarChart2 size={20} /> Monthly Care Reports</h3>
-              <p style={{ color: 'var(--text-muted)', marginTop: '0.5rem' }}>
-                View medication adherence, caregiver accountability charts, and download CSV or print PDF summaries.
-              </p>
-            </div>
-            <FitButton label="Open Monthly Reports" onClick={() => onNavigate('reports')} />
-          </div>
-
-          <div className="feature-tile">
-            <div>
-              <h3 className="card-title"><Lock size={20} /> Privacy & Consent Controls</h3>
-              <p style={{ color: 'var(--text-muted)', marginTop: '0.5rem' }}>
-                Control exactly which family members or doctors can view vitals, edit medications, or access documents.
-              </p>
-            </div>
-            <FitButton label="Manage Privacy" onClick={() => onNavigate('privacy')} />
-          </div>
-
-          <div className="feature-tile">
-            <div>
-              <h3 className="card-title"><Activity size={20} /> Recent Family Activity</h3>
-              <div className="item-list" style={{ marginTop: '0.75rem', gap: '0.5rem' }}>
-                {(recentActivity || []).slice(0, 2).map((log) => (
-                  <div key={log._id} className="list-row" style={{ padding: '0.65rem 0.85rem' }}>
-                    <div>
-                      <strong>{log.action}</strong>
-                      <div style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>By {log.actor}</div>
+                      <div className="med-stock-box">
+                        <div className={`stock-days-badge ${isLow ? 'low' : 'ok'}`}>
+                          <strong>{daysLeft} {daysLeft === 1 ? 'day' : 'days'} left to restock</strong>
+                          <span>Stock: {med.stockCount} tablets remaining</span>
+                        </div>
+                        {isLow && (
+                          <button
+                            type="button"
+                            className="btn btn-primary btn-sm"
+                            disabled={isBusy}
+                            onClick={() => quickRestock(med)}
+                          >
+                            <RefreshCw size={14} /> +15 Restock
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </div>
-                ))}
-              </div>
-            </div>
-            <FitButton label="View Full Activity Log" onClick={() => onNavigate('activity')} />
-          </div>
+
+                  {/* Expandable Medicine Content Panel */}
+                  {isExpanded && (
+                    <div className="med-content-drawer">
+                      <div className="med-content-item">
+                        <small>Active Content / Composition</small>
+                        <strong>{med.activeIngredient || med.name}</strong>
+                      </div>
+                      <div className="med-content-item">
+                        <small>Dosage & Schedule</small>
+                        <strong>{med.dosage} • {med.timeSlot} ({med.schedule})</strong>
+                      </div>
+                      <div className="med-content-item">
+                        <small>Usage Instructions</small>
+                        <strong>{med.instructions || 'Take as prescribed by your doctor.'}</strong>
+                      </div>
+                      <div className="med-content-item">
+                        <small>Prescribed By</small>
+                        <strong>{med.prescribedBy || elder?.primaryDoctor?.name || 'Primary Physician'}</strong>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })
+          )}
         </div>
       </section>
-    </>
+
+      {/* 5. Quick & Clear Extra Care Shortcuts */}
+      <section className="elder-block">
+        <div className="elder-block-header">
+          <div>
+            <div className="section-eyebrow">More Care Tools</div>
+            <h2 className="elder-block-title">Appointments, Safety & Records</h2>
+          </div>
+        </div>
+
+        <div className="elder-shortcuts-grid">
+          <button type="button" className="elder-shortcut-card" onClick={() => onNavigate('routines')}>
+            <CalendarClock size={24} />
+            <strong>Routines & Visits</strong>
+            <span>{counters.upcomingAppointments} upcoming visits</span>
+          </button>
+
+          <button type="button" className="elder-shortcut-card danger-card" onClick={onOpenSOS}>
+            <ShieldAlert size={24} />
+            <strong>Emergency SOS & Guides</strong>
+            <span>108 / 112 & 9 first-aid guides</span>
+          </button>
+
+          <button type="button" className="elder-shortcut-card" onClick={() => onNavigate('documents')}>
+            <FolderLock size={24} />
+            <strong>Medical Documents</strong>
+            <span>Prescriptions & reports</span>
+          </button>
+
+          <button type="button" className="elder-shortcut-card" onClick={() => onNavigate('reports')}>
+            <FileBarChart2 size={24} />
+            <strong>Monthly Reports</strong>
+            <span>Download or print summary</span>
+          </button>
+
+          <button type="button" className="elder-shortcut-card" onClick={() => onNavigate('privacy')}>
+            <Lock size={24} />
+            <strong>Privacy & Access</strong>
+            <span>Control who sees what</span>
+          </button>
+
+          <button type="button" className="elder-shortcut-card" onClick={() => onNavigate('activity')}>
+            <Activity size={24} />
+            <strong>Recent Activity</strong>
+            <span>{recentActivity[0]?.action || 'View family activity log'}</span>
+          </button>
+        </div>
+      </section>
+    </div>
   );
 }
