@@ -128,9 +128,9 @@ export default function VitalsTab({ onDataChanged, notify }) {
                 <YAxis fontSize={12} />
                 <Tooltip />
                 <Legend />
-                <Line type="monotone" dataKey="systolic" name="Systolic BP" stroke="#183330" strokeWidth={2.5} dot={{ r: 3 }} />
-                <Line type="monotone" dataKey="diastolic" name="Diastolic BP" stroke="#8ec3b0" strokeWidth={2.5} dot={{ r: 3 }} />
-                <Line type="monotone" dataKey="bloodSugar" name="Blood Sugar" stroke="#c62828" strokeWidth={2.5} dot={{ r: 3 }} />
+                <Line type="monotone" dataKey="systolic" name="Systolic BP" stroke="#000000" strokeWidth={2.5} dot={{ r: 3 }} />
+                <Line type="monotone" dataKey="diastolic" name="Diastolic BP" stroke="#6c98a3" strokeWidth={2.5} dot={{ r: 3 }} />
+                <Line type="monotone" dataKey="bloodSugar" name="Blood Sugar" stroke="#b84e31" strokeWidth={2.5} dot={{ r: 3 }} />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -146,7 +146,7 @@ export default function VitalsTab({ onDataChanged, notify }) {
                 <YAxis domain={['dataMin - 2', 'dataMax + 2']} fontSize={12} />
                 <Tooltip />
                 <Legend />
-                <Line type="monotone" dataKey="weight" name="Weight (kg)" stroke="#1f7a5a" strokeWidth={2.8} dot={{ r: 4 }} />
+                <Line type="monotone" dataKey="weight" name="Weight (kg)" stroke="#b84e31" strokeWidth={2.8} dot={{ r: 4 }} />
               </LineChart>
             </ResponsiveContainer>
           </div>

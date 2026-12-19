@@ -92,9 +92,9 @@ export default function ReportsTab({ notify }) {
               <YAxis fontSize={12} />
               <Tooltip />
               <Legend />
-              <Bar dataKey="assigned" name="Assigned Duties" fill="#8ec3b0" radius={[6, 6, 0, 0]} />
-              <Bar dataKey="completed" name="Completed Duties" fill="#183330" radius={[6, 6, 0, 0]} />
-              <Bar dataKey="actions" name="Logged Actions" fill="#d8c3a5" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="assigned" name="Assigned Duties" fill="#6c98a3" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="completed" name="Completed Duties" fill="#000000" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="actions" name="Logged Actions" fill="#b84e31" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
