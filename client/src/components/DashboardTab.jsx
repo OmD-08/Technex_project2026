@@ -3,7 +3,7 @@ import {
   Pill, CalendarClock, PhoneCall, Activity, ShieldAlert, FolderLock,
   FileBarChart2, Lock, Volume2, Square, Check, HeartPulse, Droplets,
   UserCheck, Clock, RefreshCw, Plus, Pencil, Info, ChevronDown, ChevronUp,
-  CalendarPlus
+  CalendarPlus, AlarmClock
 } from 'lucide-react';
 import { apiRequest } from '../api/client';
 import { speakText, stopSpeaking } from '../utils/speech';
@@ -186,19 +186,100 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
     notify?.('Opened calendar event — open it to mark the doctor appointment in your device Calendar app.');
   }
 
+  function parseScheduleHourMin(scheduleStr = '08:00 AM', slot = 'Morning') {
+    const match = String(scheduleStr).match(/(\d{1,2}):(\d{2})\s*(AM|PM)?/i);
+    if (match) {
+      let h = Number(match[1]);
+      const m = Number(match[2]);
+      const mer = (match[3] || '').toUpperCase();
+      if (mer === 'PM' && h < 12) h += 12;
+      if (mer === 'AM' && h === 12) h = 0;
+      return { h, m };
+    }
+    const defaults = { Morning: { h: 8, m: 0 }, Afternoon: { h: 14, m: 0 }, Evening: { h: 18, m: 0 }, Night: { h: 21, m: 30 } };
+    return defaults[slot] || { h: 9, m: 0 };
+  }
+
+  function openMedicineAlarms() {
+    const list = medications.length
+      ? medications
+      : [{ _id: 'default', name: 'Daily Medicine', dosage: '1 dose', schedule: '08:00 AM', timeSlot: 'Morning', instructions: 'Take as prescribed.' }];
+
+    const fmt = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+    const nowStamp = fmt(new Date());
+
+    const events = list.map((med, idx) => {
+      const { h, m } = parseScheduleHourMin(med.schedule, med.timeSlot);
+      const start = new Date();
+      start.setHours(h, m, 0, 0);
+      if (start.getTime() < Date.now()) {
+        start.setDate(start.getDate() + 1);
+      }
+      const end = new Date(start.getTime() + 15 * 60 * 1000);
+      return [
+        'BEGIN:VEVENT',
+        `UID:carepilot-med-${med._id || idx}-${Date.now()}@carepilot.app`,
+        `DTSTAMP:${nowStamp}`,
+        `DTSTART:${fmt(start)}`,
+        `DTEND:${fmt(end)}`,
+        'RRULE:FREQ=DAILY',
+        `SUMMARY:Medicine Alarm — ${med.name} (${med.dosage})`,
+        `DESCRIPTION:${med.instructions || 'Take scheduled medicine with water.'} (${med.timeSlot || 'Daily'} — ${med.schedule})`,
+        'BEGIN:VALARM',
+        'TRIGGER:PT0M',
+        'ACTION:AUDIO',
+        `DESCRIPTION:Time to take ${med.name} (${med.dosage})`,
+        'END:VALARM',
+        'END:VEVENT',
+      ].join('\r\n');
+    });
+
+    const ics = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Care Pilot//Medicine Alarms//EN',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH',
+      ...events,
+      'END:VCALENDAR',
+    ].join('\r\n');
+
+    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'CarePilot_Medicine_Alarms.ics';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    notify?.(`Medicine alarms ready (${list.length} daily reminders) — open to set on your device!`);
+  }
+
   return (
     <div className="elder-dashboard">
       {/* 1. Simple, Calm Welcome Hero */}
       <section className="fit-hero theme-dark elder-hero">
-        <button
-          type="button"
-          className="hero-calendar-icon-btn"
-          onClick={openDeviceCalendar}
-          title="Open device calendar to mark doctor's appointment"
-          aria-label="Open device calendar to mark doctor's appointment"
-        >
-          <CalendarPlus size={20} />
-        </button>
+        <div className="hero-corner-icons">
+          <button
+            type="button"
+            className="hero-calendar-icon-btn"
+            onClick={openMedicineAlarms}
+            title="Set daily medicine alarms on your device"
+            aria-label="Set daily medicine alarms on your device"
+          >
+            <AlarmClock size={20} />
+          </button>
+          <button
+            type="button"
+            className="hero-calendar-icon-btn"
+            onClick={openDeviceCalendar}
+            title="Open device calendar to mark doctor's appointment"
+            aria-label="Open device calendar to mark doctor's appointment"
+          >
+            <CalendarPlus size={20} />
+          </button>
+        </div>
 
         <div className="fit-hero-inner" style={{ gap: '1.2rem' }}>
           <img src="/care-pilot-logo-light.png" alt="Care Pilot" className="hero-logo-img" />

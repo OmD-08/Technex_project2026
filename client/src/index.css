@@ -3411,12 +3411,18 @@ table.data-table th {
   }
 }
 
-/* Icon-Only Device Calendar Button inside Dark Hero Box */
-.hero-calendar-icon-btn {
+/* Icon-Only Device Alarm & Calendar Buttons inside Dark Hero Box */
+.hero-corner-icons {
   position: absolute;
   top: 1.15rem;
   right: 1.15rem;
   z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.hero-calendar-icon-btn {
   width: 44px;
   height: 44px;
   border-radius: 50%;
