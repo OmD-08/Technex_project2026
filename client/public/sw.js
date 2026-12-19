@@ -1,5 +1,5 @@
-const CACHE_NAME = 'carepilot-r3-offline-v12';
-const OFFLINE_ASSETS = ['/', '/index.html', '/manifest.json', '/care-pilot-logo.jpg'];
+const CACHE_NAME = 'carepilot-r3-offline-v13';
+const OFFLINE_ASSETS = ['/', '/index.html', '/manifest.json', '/care-pilot-logo.png', '/care-pilot-logo-light.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

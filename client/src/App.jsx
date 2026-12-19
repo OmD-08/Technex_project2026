@@ -131,8 +131,12 @@ export default function App() {
           >
             <Menu size={20} />
           </button>
-          <div className="fit-wordmark fit-wordmark-img" onClick={() => goTo('dashboard')}>
-            <img src="/care-pilot-logo.jpg" alt="Care Pilot" className="nav-logo-img" />
+          <div className="fit-wordmark-clean" onClick={() => goTo('dashboard')}>
+            <img
+              src={theme === 'dark' ? '/care-pilot-logo-light.png' : '/care-pilot-logo.png'}
+              alt="Care Pilot"
+              className="nav-logo-img"
+            />
           </div>
         </div>
 
@@ -171,8 +175,12 @@ export default function App() {
           <div className="drawer-backdrop" onClick={() => setDrawerOpen(false)} />
           <aside className="side-drawer hover-group" role="dialog" aria-modal="true" aria-label="Navigation menu">
             <div className="drawer-header">
-              <div className="drawer-logo-wrap" onClick={() => goTo('dashboard')}>
-                <img src="/care-pilot-logo.jpg" alt="Care Pilot" className="drawer-logo-img" />
+              <div className="drawer-logo-clean" onClick={() => goTo('dashboard')}>
+                <img
+                  src={theme === 'dark' ? '/care-pilot-logo-light.png' : '/care-pilot-logo.png'}
+                  alt="Care Pilot"
+                  className="drawer-logo-img"
+                />
               </div>
               <button className="btn btn-secondary btn-sm" onClick={() => setDrawerOpen(false)} aria-label="Close navigation">
                 <X size={16} />

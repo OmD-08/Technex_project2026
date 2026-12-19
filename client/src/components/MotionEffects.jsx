@@ -110,8 +110,8 @@ export function Preloader() {
   if (done) return null;
   return (
     <div className="fit-preloader" aria-hidden="true">
-      <div className="fit-preloader-logo preloader-logo-card">
-        <img src="/care-pilot-logo.jpg" alt="Care Pilot" className="preloader-logo-img" />
+      <div className="fit-preloader-logo">
+        <img src="/care-pilot-logo-light.png" alt="Care Pilot" className="preloader-logo-img" />
       </div>
     </div>
   );

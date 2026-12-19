@@ -50,13 +50,7 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
             transition: 'transform 0.08s linear',
           }}
         >
-          <div className="hero-logo-badge">
-            <img src="/care-pilot-logo.jpg" alt="Care Pilot Logo" className="hero-logo-img" />
-          </div>
-
-          <h1 className="fit-hero-title">
-            <RevealText text="CARE PILOT" />
-          </h1>
+          <img src="/care-pilot-logo-light.png" alt="Care Pilot" className="hero-logo-img" />
 
           <p className="fit-hero-sub">
             Your family's unified command center for medications, caregiver handovers, live vitals, and instant emergency response.
