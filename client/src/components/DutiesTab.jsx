@@ -16,8 +16,8 @@ export default function DutiesTab({ members, onDataChanged, notify }) {
   const [form, setForm] = useState({
     title: '',
     category: 'Daily Care',
-    assignedTo: members[0]?.name || 'Om Deshmukh',
-    backupCaregiver: members[1]?.name || 'Priya Deshmukh',
+    assignedTo: members[0]?.name || 'Caregiver',
+    backupCaregiver: members[1]?.name || 'Family Member',
     deadline: '04:00 PM',
     priority: 'medium',
     handoverNote: '',
@@ -244,13 +244,23 @@ export default function DutiesTab({ members, onDataChanged, notify }) {
               </div>
               <div className="field">
                 <label>Assigned Caregiver</label>
-                <select
-                  className="select"
-                  value={form.assignedTo}
-                  onChange={(e) => setForm({ ...form, assignedTo: e.target.value })}
-                >
-                  {members.map((m) => <option key={m._id} value={m.name}>{m.name}</option>)}
-                </select>
+                {members.length > 0 ? (
+                  <select
+                    className="select"
+                    value={form.assignedTo}
+                    onChange={(e) => setForm({ ...form, assignedTo: e.target.value })}
+                  >
+                    {members.map((m) => <option key={m._id} value={m.name}>{m.name}</option>)}
+                  </select>
+                ) : (
+                  <input
+                    className="input"
+                    placeholder="Enter caregiver name"
+                    value={form.assignedTo}
+                    onChange={(e) => setForm({ ...form, assignedTo: e.target.value })}
+                    required
+                  />
+                )}
               </div>
               <div className="field">
                 <label>Deadline</label>

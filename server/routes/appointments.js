@@ -21,7 +21,7 @@ router.post('/', requirePermission('manageDuties'), async (req, res) => {
     time: time.trim(),
     location: location || 'Home',
     doctorOrPerson: doctorOrPerson || '',
-    assignedCaregiver: assignedCaregiver || req.user?.name || 'Om Deshmukh',
+    assignedCaregiver: assignedCaregiver || req.user?.name || 'Caregiver',
     notes: notes || '',
     status: 'upcoming',
   });

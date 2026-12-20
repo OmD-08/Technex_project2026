@@ -319,7 +319,7 @@ export default function EmergencyTab({ onDataChanged, notify }) {
                 <label>Contact Name</label>
                 <input
                   className="input"
-                  placeholder="e.g. Priya Deshmukh"
+                  placeholder="e.g. Family Member Name"
                   value={newContact.name}
                   onChange={(e) => setNewContact({ ...newContact, name: e.target.value })}
                   required

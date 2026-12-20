@@ -92,7 +92,7 @@ router.post('/', requirePermission('editMedications'), async (req, res) => {
     refillThreshold: Number(refillThreshold ?? 5),
     instructions: instructions || '',
     activeIngredient: (activeIngredient || name).toLowerCase(),
-    prescribedBy: prescribedBy || 'Dr. Arvind Kulkarni',
+    prescribedBy: prescribedBy || 'Family Doctor',
     lastUpdatedBy: req.user?.name || 'Family Caregiver',
   });
   await store.logActivity(`Added medication: ${med.name} (${med.dosage})`, 'medication', req.user?.name, med.schedule);

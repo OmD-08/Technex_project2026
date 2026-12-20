@@ -279,18 +279,7 @@ export default function AuthModal({
                 </button>
                 {showHelp && (
                   <p className="cb-help-note">
-                    Demo login: <strong>om@carepilot.in</strong> / <strong>care123</strong> — or click{' '}
-                    <button
-                      type="button"
-                      className="cb-text-link"
-                      onClick={() => {
-                        setEmail('om@carepilot.in');
-                        setPassword('care123');
-                        setShowHelp(false);
-                      }}
-                    >
-                      Fill demo credentials
-                    </button>.
+                    New to Care Pilot? Switch to <strong>Create an account</strong> above to set up your own family caregiver account.
                   </p>
                 )}
               </div>

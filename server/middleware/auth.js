@@ -31,9 +31,20 @@ async function attachUser(req, _res, next) {
       // Fallback to default member below
     }
   }
-  // Demo-friendly default: attach primary caregiver so judges can test immediately without friction
+  // Fallback when no accounts exist yet so a new user can set up their care circle right away
   const members = await store.find('members');
-  req.user = members[0] || { name: 'Om Deshmukh', role: 'Primary Caregiver', permissions: {} };
+  req.user = members[0] || {
+    name: 'Caregiver',
+    role: 'Primary Caregiver',
+    permissions: {
+      viewVitals: true,
+      editMedications: true,
+      manageDuties: true,
+      viewDocuments: true,
+      receiveSOS: true,
+      managePrivacy: true,
+    },
+  };
   next();
 }
 

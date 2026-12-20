@@ -38,7 +38,7 @@ router.post('/', requirePermission('manageDuties'), async (req, res) => {
     title: title.trim(),
     category: category || 'Daily Care',
     assignedTo,
-    backupCaregiver: backupCaregiver || 'Om Deshmukh',
+    backupCaregiver: backupCaregiver || 'Family Member',
     deadline,
     status: 'pending',
     priority: priority || 'medium',

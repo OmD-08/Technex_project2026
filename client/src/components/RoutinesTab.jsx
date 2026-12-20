@@ -80,7 +80,7 @@ export default function RoutinesTab({ members, onDataChanged, notify }) {
     time: '11:00 AM',
     location: '',
     doctorOrPerson: '',
-    assignedCaregiver: members[0]?.name || 'Om Deshmukh',
+    assignedCaregiver: members[0]?.name || 'Caregiver',
     notes: '',
   });
 
@@ -276,7 +276,7 @@ export default function RoutinesTab({ members, onDataChanged, notify }) {
               <label>Doctor / Lab Name</label>
               <input
                 className="input"
-                placeholder="e.g. Dr. Arvind Kulkarni"
+                placeholder="e.g. Dr. Sharma"
                 value={form.doctorOrPerson}
                 onChange={(e) => setForm({ ...form, doctorOrPerson: e.target.value })}
               />
@@ -306,13 +306,22 @@ export default function RoutinesTab({ members, onDataChanged, notify }) {
             </div>
             <div className="field">
               <label>Accompanying Caregiver</label>
-              <select
-                className="select"
-                value={form.assignedCaregiver}
-                onChange={(e) => setForm({ ...form, assignedCaregiver: e.target.value })}
-              >
-                {members.map((m) => <option key={m._id} value={m.name}>{m.name}</option>)}
-              </select>
+              {members.length > 0 ? (
+                <select
+                  className="select"
+                  value={form.assignedCaregiver}
+                  onChange={(e) => setForm({ ...form, assignedCaregiver: e.target.value })}
+                >
+                  {members.map((m) => <option key={m._id} value={m.name}>{m.name}</option>)}
+                </select>
+              ) : (
+                <input
+                  className="input"
+                  placeholder="Enter caregiver name"
+                  value={form.assignedCaregiver}
+                  onChange={(e) => setForm({ ...form, assignedCaregiver: e.target.value })}
+                />
+              )}
             </div>
           </div>
 
