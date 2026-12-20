@@ -3,7 +3,7 @@ import {
   Pill, CalendarClock, PhoneCall, Activity, ShieldAlert, FolderLock,
   FileBarChart2, Lock, Volume2, Square, Check, HeartPulse, Droplets,
   UserCheck, Clock, RefreshCw, Plus, Pencil, Info, ChevronDown, ChevronUp,
-  CalendarPlus, AlarmClock, Sunrise
+  CalendarPlus, AlarmClock, Sunrise, Trash2
 } from 'lucide-react';
 import { apiRequest } from '../api/client';
 import { speakText, stopSpeaking } from '../utils/speech';
@@ -139,6 +139,21 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
         instructions: '',
       });
       setShowQuickAdd(false);
+      if (onDataChanged) await onDataChanged();
+    } catch (err) {
+      notify(err.message);
+    } finally {
+      setBusyMedId(null);
+    }
+  }
+
+  async function quickDeleteMed(med) {
+    if (busyMedId) return;
+    setBusyMedId(med._id);
+    try {
+      await apiRequest(`/api/medications/${med._id}`, { method: 'DELETE' });
+      notify(`Removed ${med.name} from timetable`);
+      setExpandedMedId(null);
       if (onDataChanged) await onDataChanged();
     } catch (err) {
       notify(err.message);
@@ -855,6 +870,16 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
                       <div className="med-content-item">
                         <small>Prescribed By</small>
                         <strong>{med.prescribedBy || elder?.primaryDoctor?.name || 'Primary Physician'}</strong>
+                      </div>
+                      <div className="med-content-item" style={{ alignItems: 'flex-end', justifyContent: 'center' }}>
+                        <button
+                          type="button"
+                          className="btn btn-danger btn-sm"
+                          disabled={isBusy}
+                          onClick={() => quickDeleteMed(med)}
+                        >
+                          <Trash2 size={13} /> Remove Medicine
+                        </button>
                       </div>
                     </div>
                   )}

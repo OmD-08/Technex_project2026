@@ -5065,3 +5065,27 @@ select option:checked {
   background: var(--bg) !important;
   border-color: var(--text) !important;
 }
+
+/* ===== Full-Width Centered Layout (Eliminate Excessive Left/Right Empty Space) ===== */
+.workspace {
+  max-width: 1840px !important;
+  width: 100% !important;
+  margin: 0 auto !important;
+  padding: 2rem clamp(1rem, 2.2vw, 2.25rem) 4.5rem !important;
+}
+
+.fit-nav {
+  padding-inline: clamp(1rem, 2.2vw, 2.25rem) !important;
+}
+
+.fit-hero-inner,
+.site-footer-inner {
+  max-width: 1840px !important;
+  width: 100% !important;
+}
+
+.elder-dashboard,
+.duties-page {
+  width: 100% !important;
+  max-width: 100% !important;
+}

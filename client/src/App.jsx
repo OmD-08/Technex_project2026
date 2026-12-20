@@ -15,6 +15,7 @@ import RoutinesTab from './components/RoutinesTab';
 import EmergencyTab from './components/EmergencyTab';
 import DocumentsTab from './components/DocumentsTab';
 import AppleWatchCard from './components/AppleWatchCard';
+import FloatingChatbot from './components/FloatingChatbot';
 import CookieBanner from './components/CookieBanner';
 
 export default function App() {
@@ -367,6 +368,8 @@ export default function App() {
           setCookieVisible(false);
         }}
       />
+
+      <FloatingChatbot lang={lang} notify={notify} />
 
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>
