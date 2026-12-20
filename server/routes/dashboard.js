@@ -62,6 +62,7 @@ router.get('/', async (_req, res) => {
     latestVital,
     medications,
     duties,
+    routines: appointments.filter((a) => a.type === 'routine'),
     recentActivity: sortedLogs.slice(0, 8),
   });
 });

@@ -20,6 +20,9 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
   const [busyMedId, setBusyMedId] = useState(null);
   const [expandedMedId, setExpandedMedId] = useState(null);
   const [showQuickAdd, setShowQuickAdd] = useState(false);
+  const [showQuickRoutine, setShowQuickRoutine] = useState(false);
+  const [busyRoutineId, setBusyRoutineId] = useState(null);
+  const [newRoutine, setNewRoutine] = useState({ title: '', time: '07:30 AM', location: 'Home', notes: '' });
   const [activeVitalMode, setActiveVitalMode] = useState(null); // null | 'bp' | 'glucose' | 'both'
   const [savingVital, setSavingVital] = useState(false);
   const [quickVital, setQuickVital] = useState({ systolic: '', diastolic: '', bloodSugar: '', weight: '', heartRate: '', spo2: '' });
@@ -45,7 +48,8 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
     );
   }
 
-  const { elder, counters, latestVital, medications = [], duties = [], recentActivity = [] } = dashboard;
+  const { elder, counters, latestVital, medications = [], duties = [], routines = [], recentActivity = [] } = dashboard;
+  const doneRoutinesCount = routines.filter((r) => r.status === 'completed').length;
 
   // Pick the primary active/pending duty to highlight who is on duty right now
   const activeDuties = duties.filter((d) => d.status !== 'completed');
@@ -140,6 +144,48 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
       notify(err.message);
     } finally {
       setBusyMedId(null);
+    }
+  }
+
+  async function toggleRoutineDone(routine) {
+    if (busyRoutineId) return;
+    const nextStatus = routine.status === 'completed' ? 'upcoming' : 'completed';
+    setBusyRoutineId(routine._id);
+    try {
+      await apiRequest(`/api/appointments/${routine._id}/status`, {
+        method: 'PATCH',
+        body: { status: nextStatus },
+      });
+      notify(nextStatus === 'completed' ? `Completed ${routine.title}` : `Marked ${routine.title} as pending`);
+      if (onDataChanged) await onDataChanged();
+    } catch (err) {
+      notify(err.message);
+    } finally {
+      setBusyRoutineId(null);
+    }
+  }
+
+  async function handleQuickAddRoutine(e) {
+    e.preventDefault();
+    if (!newRoutine.title.trim()) return;
+    setBusyRoutineId('new-routine');
+    try {
+      await apiRequest('/api/appointments', {
+        method: 'POST',
+        body: {
+          ...newRoutine,
+          type: 'routine',
+          date: new Date().toISOString().split('T')[0],
+        },
+      });
+      setNewRoutine({ title: '', time: '07:30 AM', location: 'Home', notes: '' });
+      setShowQuickRoutine(false);
+      notify(`Added "${newRoutine.title}" to daily routine`);
+      if (onDataChanged) await onDataChanged();
+    } catch (err) {
+      notify(err.message);
+    } finally {
+      setBusyRoutineId(null);
     }
   }
 
@@ -812,6 +858,169 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
                       </div>
                     </div>
                   )}
+                </div>
+              );
+            })
+          )}
+        </div>
+      </section>
+
+      {/* 4B. BLOCK 4: Daily Routine (same clean 1-tap tick layout right under Medicine Timetable) */}
+      <section className="elder-block">
+        <div className="elder-block-header">
+          <div>
+            <div className="section-eyebrow">Everyday Rhythm</div>
+            <h2 className="elder-block-title">
+              <Sunrise size={24} /> Daily Routine
+            </h2>
+            <p className="elder-block-sub">
+              Tap the tick box when a routine is done. ({doneRoutinesCount} of {routines.length} completed today)
+            </p>
+          </div>
+          <div className="row-actions">
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => setShowQuickRoutine((v) => !v)}
+            >
+              <Plus size={15} /> {showQuickRoutine ? 'Close Form' : 'Add Routine'}
+            </button>
+            <button type="button" className="btn btn-secondary" onClick={() => onNavigate('daily-routine')}>
+              Manage All
+            </button>
+          </div>
+        </div>
+
+        {showQuickRoutine && (
+          <form className="card med-change-form" onSubmit={handleQuickAddRoutine}>
+            <div className="med-change-head">
+              <div>
+                <strong>Add Daily Routine</strong>
+                <span>Meals, walks, hydration, stretching, or rest time</span>
+              </div>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => setShowQuickRoutine(false)}
+              >
+                Close
+              </button>
+            </div>
+
+            <div className="med-change-grid-3">
+              <div className="field">
+                <label>Routine Title</label>
+                <input
+                  className="input"
+                  placeholder="e.g. Evening 15-min Garden Walk"
+                  value={newRoutine.title}
+                  onChange={(e) => setNewRoutine({ ...newRoutine, title: e.target.value })}
+                  required
+                />
+              </div>
+              <div className="field">
+                <label>Time</label>
+                <input
+                  className="input"
+                  placeholder="e.g. 07:30 AM"
+                  value={newRoutine.time}
+                  onChange={(e) => setNewRoutine({ ...newRoutine, time: e.target.value })}
+                  required
+                />
+              </div>
+              <div className="field">
+                <label>Location</label>
+                <input
+                  className="input"
+                  placeholder="e.g. Living Room / Garden"
+                  value={newRoutine.location}
+                  onChange={(e) => setNewRoutine({ ...newRoutine, location: e.target.value })}
+                />
+              </div>
+            </div>
+
+            <div className="field">
+              <label>Notes</label>
+              <input
+                className="input"
+                placeholder="e.g. Drink 2 glasses of warm water"
+                value={newRoutine.notes}
+                onChange={(e) => setNewRoutine({ ...newRoutine, notes: e.target.value })}
+              />
+            </div>
+
+            <div className="row-actions" style={{ justifyContent: 'flex-end' }}>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={() => setShowQuickRoutine(false)}>
+                Cancel
+              </button>
+              <button type="submit" className="btn btn-primary btn-sm" disabled={busyRoutineId === 'new-routine'}>
+                <Plus size={14} /> {busyRoutineId === 'new-routine' ? 'Saving...' : 'Save Routine'}
+              </button>
+            </div>
+          </form>
+        )}
+
+        {routines.length > 0 && (
+          <div className="med-progress-wrap">
+            <div className="med-progress-bar">
+              <div
+                className="med-progress-fill"
+                style={{ width: `${Math.round((doneRoutinesCount / routines.length) * 100)}%` }}
+              />
+            </div>
+            <span className="med-progress-pct">
+              {doneRoutinesCount}/{routines.length} done ({Math.round((doneRoutinesCount / routines.length) * 100)}%)
+            </span>
+          </div>
+        )}
+
+        <div className="med-timetable">
+          {routines.length === 0 ? (
+            <div className="card" style={{ fontSize: '1.02rem' }}>No daily routines added yet. Click "Add Routine" to create one.</div>
+          ) : (
+            routines.map((r) => {
+              const isDone = r.status === 'completed';
+              const isBusy = busyRoutineId === r._id;
+              return (
+                <div key={r._id} className={`med-row-wrap ${isDone ? 'is-taken' : ''}`}>
+                  <div className="med-row-main">
+                    <button
+                      type="button"
+                      className={`med-tick-btn ${isDone ? 'checked' : ''}`}
+                      onClick={() => toggleRoutineDone(r)}
+                      disabled={isBusy}
+                      aria-label={isDone ? `Unmark ${r.title}` : `Mark ${r.title} done`}
+                    >
+                      {isDone && <Check size={24} strokeWidth={3} />}
+                    </button>
+
+                    <div className="med-info">
+                      <div className="med-time-tag">
+                        <Clock size={14} /> {r.time} {r.location ? `• ${r.location}` : ''}
+                      </div>
+                      <div className="med-name-line">
+                        <strong className="med-name">{r.title}</strong>
+                        <span className={`badge ${isDone ? 'badge-success' : 'badge-warning'}`}>
+                          {isDone ? 'Done' : 'Pending'}
+                        </span>
+                      </div>
+                      {r.notes && <div className="med-instructions">{r.notes}</div>}
+                    </div>
+
+                    <div className="med-right-blocks">
+                      <button
+                        type="button"
+                        className="med-content-btn"
+                        onClick={() => {
+                          speakText(`Daily routine reminder: ${r.title} at ${r.time}. ${r.notes || ''}`, lang);
+                          notify(`Speaking reminder for ${r.title}`);
+                        }}
+                      >
+                        <Volume2 size={14} />
+                        <span>Voice</span>
+                      </button>
+                    </div>
+                  </div>
                 </div>
               );
             })
