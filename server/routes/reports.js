@@ -3,17 +3,18 @@ const { store } = require('../config/db');
 
 const router = express.Router();
 
-async function buildMonthlyReport() {
+async function buildMonthlyReport(familyId) {
+  const f = { familyId };
   const [profiles, medications, duties, vitals, alerts, logs, members, vaccinations, dietExercise] = await Promise.all([
-    store.find('elderProfile'),
-    store.find('medications'),
-    store.find('duties'),
-    store.find('vitals'),
-    store.find('emergencyAlerts'),
-    store.find('activityLogs'),
-    store.find('members'),
-    store.find('vaccinations'),
-    store.find('dietExercise'),
+    store.find('elderProfile', f),
+    store.find('medications', f),
+    store.find('duties', f),
+    store.find('vitals', f),
+    store.find('emergencyAlerts', f),
+    store.find('activityLogs', f),
+    store.find('members', f),
+    store.find('vaccinations', f),
+    store.find('dietExercise', f),
   ]);
 
   const elder = profiles[0] || {};
@@ -81,13 +82,13 @@ async function buildMonthlyReport() {
   };
 }
 
-router.get('/monthly', async (_req, res) => {
-  const report = await buildMonthlyReport();
+router.get('/monthly', async (req, res) => {
+  const report = await buildMonthlyReport(req.familyId);
   res.json(report);
 });
 
-router.get('/monthly/csv', async (_req, res) => {
-  const r = await buildMonthlyReport();
+router.get('/monthly/csv', async (req, res) => {
+  const r = await buildMonthlyReport(req.familyId);
   const rows = [
     ['Care Pilot R3 Monthly Care Report', r.monthLabel],
     ['Elder', `${r.elderName} (Age ${r.elderAge})`],

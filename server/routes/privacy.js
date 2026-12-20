@@ -4,10 +4,11 @@ const { requirePermission } = require('../middleware/auth');
 
 const router = express.Router();
 
-router.get('/', async (_req, res) => {
+router.get('/', async (req, res) => {
+  const f = { familyId: req.familyId };
   const [members, consentLogs] = await Promise.all([
-    store.find('members'),
-    store.find('consentLogs'),
+    store.find('members', f),
+    store.find('consentLogs', f),
   ]);
   const sanitized = members.map(({ passwordHash, ...rest }) => rest);
   const sortedLogs = [...consentLogs].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
@@ -24,7 +25,7 @@ router.get('/', async (_req, res) => {
 
 router.patch('/:memberId', requirePermission('managePrivacy'), async (req, res) => {
   const member = await store.findById('members', req.params.memberId);
-  if (!member) return res.status(404).json({ error: 'Member not found' });
+  if (!member || member.familyId !== req.familyId) return res.status(404).json({ error: 'Member not found' });
 
   const nextPermissions = {
     ...(member.permissions || {}),
@@ -42,12 +43,13 @@ router.patch('/:memberId', requirePermission('managePrivacy'), async (req, res) 
     .join(', ');
 
   await store.create('consentLogs', {
+    familyId: req.familyId,
     subject: member.name,
     updatedBy: req.user?.name || 'Primary Caregiver',
     change: changedSummary || `Role updated to ${nextRole}`,
     timestamp: new Date().toISOString(),
   });
-  await store.logActivity(`Updated privacy permissions for ${member.name}`, 'privacy', req.user?.name, changedSummary);
+  await store.logActivity(`Updated privacy permissions for ${member.name}`, 'privacy', req.user?.name, changedSummary, req.familyId);
 
   const { passwordHash, ...safe } = updated;
   res.json(safe);

@@ -4,7 +4,7 @@ const cors = require('cors');
 const path = require('path');
 const fs = require('fs');
 const { connectDB, getDbMode } = require('./config/db');
-const { attachUser } = require('./middleware/auth');
+const { attachUser, requireAuth } = require('./middleware/auth');
 
 const authRoutes = require('./routes/auth');
 const dashboardRoutes = require('./routes/dashboard');
@@ -50,17 +50,17 @@ app.get('/api/health-check', (_req, res) => {
 app.use(attachUser);
 
 app.use('/api/auth', authRoutes);
-app.use('/api/dashboard', dashboardRoutes);
-app.use('/api/medications', medicationRoutes);
-app.use('/api/duties', dutyRoutes);
-app.use('/api/appointments', appointmentRoutes);
-app.use('/api/vitals', vitalRoutes);
-app.use('/api/health', healthRoutes);
-app.use('/api/emergency', emergencyRoutes);
-app.use('/api/documents', documentRoutes);
-app.use('/api/privacy', privacyRoutes);
-app.use('/api/ai', aiRoutes);
-app.use('/api/reports', reportRoutes);
+app.use('/api/dashboard', requireAuth, dashboardRoutes);
+app.use('/api/medications', requireAuth, medicationRoutes);
+app.use('/api/duties', requireAuth, dutyRoutes);
+app.use('/api/appointments', requireAuth, appointmentRoutes);
+app.use('/api/vitals', requireAuth, vitalRoutes);
+app.use('/api/health', requireAuth, healthRoutes);
+app.use('/api/emergency', requireAuth, emergencyRoutes);
+app.use('/api/documents', requireAuth, documentRoutes);
+app.use('/api/privacy', requireAuth, privacyRoutes);
+app.use('/api/ai', requireAuth, aiRoutes);
+app.use('/api/reports', requireAuth, reportRoutes);
 
 app.use('/api/*', (_req, res) => {
   res.status(404).json({ error: 'API route not found' });

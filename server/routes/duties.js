@@ -4,10 +4,10 @@ const { requirePermission } = require('../middleware/auth');
 
 const router = express.Router();
 
-router.get('/', async (_req, res) => {
+router.get('/', async (req, res) => {
   const [duties, members] = await Promise.all([
-    store.find('duties'),
-    store.find('members'),
+    store.find('duties', { familyId: req.familyId }),
+    store.find('members', { familyId: req.familyId }),
   ]);
   const accountability = members.map((m) => {
     const assigned = duties.filter((d) => d.assignedTo === m.name);
@@ -35,6 +35,7 @@ router.post('/', requirePermission('manageDuties'), async (req, res) => {
     return res.status(400).json({ error: 'Title, assigned caregiver, and deadline are required.' });
   }
   const duty = await store.create('duties', {
+    familyId: req.familyId,
     title: title.trim(),
     category: category || 'Daily Care',
     assignedTo,
@@ -46,13 +47,13 @@ router.post('/', requirePermission('manageDuties'), async (req, res) => {
     escalationReason: '',
     escalationMinutes: Number(escalationMinutes || 30),
   });
-  await store.logActivity(`Assigned duty "${duty.title}" to ${duty.assignedTo}`, 'duty', req.user?.name, `Deadline: ${duty.deadline}`);
+  await store.logActivity(`Assigned duty "${duty.title}" to ${duty.assignedTo}`, 'duty', req.user?.name, `Deadline: ${duty.deadline}`, req.familyId);
   res.status(201).json(duty);
 });
 
 router.patch('/:id/complete', requirePermission('manageDuties'), async (req, res) => {
   const existing = await store.findById('duties', req.params.id);
-  if (!existing) return res.status(404).json({ error: 'Duty not found.' });
+  if (!existing || existing.familyId !== req.familyId) return res.status(404).json({ error: 'Duty not found.' });
   const nextStatus = existing.status === 'completed' ? 'pending' : 'completed';
   const updated = await store.updateById('duties', req.params.id, {
     status: nextStatus,
@@ -72,9 +73,9 @@ router.patch('/:id/complete', requirePermission('manageDuties'), async (req, res
 // "Can't do it" — reassign to backup or chosen caregiver
 router.patch('/:id/reassign', requirePermission('manageDuties'), async (req, res) => {
   const existing = await store.findById('duties', req.params.id);
-  if (!existing) return res.status(404).json({ error: 'Duty not found.' });
+  if (!existing || existing.familyId !== req.familyId) return res.status(404).json({ error: 'Duty not found.' });
 
-  const members = await store.find('members');
+  const members = await store.find('members', { familyId: req.familyId });
   const caregivers = members.filter((m) => m.role !== 'Doctor / Viewer');
   let newAssignee = req.body.newAssignee;
   if (!newAssignee || newAssignee === existing.assignedTo) {
@@ -106,9 +107,9 @@ router.patch('/:id/reassign', requirePermission('manageDuties'), async (req, res
 // No-response escalation alert
 router.patch('/:id/escalate', requirePermission('manageDuties'), async (req, res) => {
   const existing = await store.findById('duties', req.params.id);
-  if (!existing) return res.status(404).json({ error: 'Duty not found.' });
+  if (!existing || existing.familyId !== req.familyId) return res.status(404).json({ error: 'Duty not found.' });
 
-  const members = await store.find('members');
+  const members = await store.find('members', { familyId: req.familyId });
   const primary = members.find((m) => m.role === 'Primary Caregiver');
   const escalateTo = existing.backupCaregiver !== existing.assignedTo
     ? existing.backupCaregiver
@@ -133,7 +134,7 @@ router.patch('/:id/escalate', requirePermission('manageDuties'), async (req, res
 
 router.patch('/:id/handover', requirePermission('manageDuties'), async (req, res) => {
   const existing = await store.findById('duties', req.params.id);
-  if (!existing) return res.status(404).json({ error: 'Duty not found.' });
+  if (!existing || existing.familyId !== req.familyId) return res.status(404).json({ error: 'Duty not found.' });
   const updated = await store.updateById('duties', req.params.id, {
     handoverNote: req.body.handoverNote || '',
   });
@@ -142,9 +143,10 @@ router.patch('/:id/handover', requirePermission('manageDuties'), async (req, res
 });
 
 router.delete('/:id', requirePermission('manageDuties'), async (req, res) => {
-  const removed = await store.deleteById('duties', req.params.id);
-  if (!removed) return res.status(404).json({ error: 'Duty not found.' });
-  await store.logActivity(`Deleted duty: ${removed.title}`, 'duty', req.user?.name);
+  const existing = await store.findById('duties', req.params.id);
+  if (!existing || existing.familyId !== req.familyId) return res.status(404).json({ error: 'Duty not found.' });
+  await store.deleteById('duties', req.params.id);
+  await store.logActivity(`Deleted duty: ${existing.title}`, 'duty', req.user?.name, '', req.familyId);
   res.json({ deleted: true, id: req.params.id });
 });
 

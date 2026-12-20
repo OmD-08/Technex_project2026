@@ -1,7 +1,8 @@
 const mongoose = require('mongoose');
 
 const elderProfileSchema = new mongoose.Schema({
-  name: { type: String, required: true },
+  familyId: { type: String, required: true, index: true },
+  name: { type: String, default: '' },
   age: Number,
   bloodGroup: String,
   address: String,
@@ -25,6 +26,7 @@ const elderProfileSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 const memberSchema = new mongoose.Schema({
+  familyId: { type: String, required: true, index: true },
   name: { type: String, required: true },
   email: { type: String, required: true, unique: true },
   passwordHash: String,
@@ -44,6 +46,7 @@ const memberSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 const medicationSchema = new mongoose.Schema({
+  familyId: { type: String, required: true, index: true },
   name: { type: String, required: true },
   dosage: { type: String, required: true },
   schedule: { type: String, required: true },
@@ -59,6 +62,7 @@ const medicationSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 const dutySchema = new mongoose.Schema({
+  familyId: { type: String, required: true, index: true },
   title: { type: String, required: true },
   category: { type: String, default: 'Daily Care' },
   assignedTo: { type: String, required: true },
@@ -74,6 +78,7 @@ const dutySchema = new mongoose.Schema({
 }, { timestamps: true });
 
 const appointmentSchema = new mongoose.Schema({
+  familyId: { type: String, required: true, index: true },
   title: { type: String, required: true },
   type: { type: String, enum: ['appointment', 'routine'], default: 'appointment' },
   date: String,
@@ -86,6 +91,7 @@ const appointmentSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 const vitalSchema = new mongoose.Schema({
+  familyId: { type: String, required: true, index: true },
   recordedAt: { type: String, required: true },
   systolic: Number,
   diastolic: Number,
@@ -99,6 +105,7 @@ const vitalSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 const vaccinationSchema = new mongoose.Schema({
+  familyId: { type: String, required: true, index: true },
   name: { type: String, required: true },
   dateGiven: String,
   nextDueDate: String,
@@ -108,6 +115,7 @@ const vaccinationSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 const dietExerciseSchema = new mongoose.Schema({
+  familyId: { type: String, required: true, index: true },
   kind: { type: String, enum: ['diet', 'exercise'], required: true },
   title: { type: String, required: true },
   time: String,
@@ -117,6 +125,7 @@ const dietExerciseSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 const documentSchema = new mongoose.Schema({
+  familyId: { type: String, required: true, index: true },
   title: { type: String, required: true },
   category: { type: String, enum: ['Prescription', 'Lab Report', 'Insurance', 'Discharge Summary', 'ID / Legal'], default: 'Prescription' },
   fileName: String,
@@ -129,6 +138,7 @@ const documentSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 const emergencyContactSchema = new mongoose.Schema({
+  familyId: { type: String, required: true, index: true },
   name: { type: String, required: true },
   relation: String,
   phone: { type: String, required: true },
@@ -136,6 +146,7 @@ const emergencyContactSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 const emergencyAlertSchema = new mongoose.Schema({
+  familyId: { type: String, required: true, index: true },
   triggeredBy: String,
   message: String,
   latitude: Number,
@@ -148,6 +159,7 @@ const emergencyAlertSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 const activityLogSchema = new mongoose.Schema({
+  familyId: { type: String, required: true, index: true },
   action: { type: String, required: true },
   category: { type: String, default: 'general' },
   actor: { type: String, default: 'Family Caregiver' },
@@ -156,6 +168,7 @@ const activityLogSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 const consentLogSchema = new mongoose.Schema({
+  familyId: { type: String, required: true, index: true },
   subject: String,
   updatedBy: String,
   change: String,

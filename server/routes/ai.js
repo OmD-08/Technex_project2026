@@ -197,6 +197,7 @@ router.post('/chat', async (req, res) => {
     return res.status(400).json({ error: 'Please enter a question for Care Pilot AI.' });
   }
 
+  const f = { familyId: req.familyId };
   const [
     profiles,
     medications,
@@ -209,16 +210,16 @@ router.post('/chat', async (req, res) => {
     contacts,
     members,
   ] = await Promise.all([
-    store.find('elderProfile'),
-    store.find('medications'),
-    store.find('duties'),
-    store.find('vitals'),
-    store.find('appointments'),
-    store.find('vaccinations'),
-    store.find('dietExercise'),
-    store.find('documents'),
-    store.find('emergencyContacts'),
-    store.find('members'),
+    store.find('elderProfile', f),
+    store.find('medications', f),
+    store.find('duties', f),
+    store.find('vitals', f),
+    store.find('appointments', f),
+    store.find('vaccinations', f),
+    store.find('dietExercise', f),
+    store.find('documents', f),
+    store.find('emergencyContacts', f),
+    store.find('members', f),
   ]);
 
   const elder = profiles[0] || { name: 'Elder', age: 72, bloodGroup: 'B+', conditions: [], allergies: [] };

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Eye, EyeOff, Trash2, UserPlus, ArrowLeft } from 'lucide-react';
+import { X, Eye, EyeOff, Trash2, UserPlus, ArrowLeft, Copy, LogOut } from 'lucide-react';
 import { apiRequest, setToken } from '../api/client';
 
 function FacebookIcon() {
@@ -37,6 +37,7 @@ export default function AuthModal({
   currentUser,
   onClose,
   onAuthSuccess,
+  onSignOut,
   notify,
   initialTab = 'auth',
   initialView = 'signin',
@@ -59,6 +60,7 @@ export default function AuthModal({
     relation: '',
     role: 'Family Caregiver',
     phone: '',
+    familyCode: '',
   });
   const [showRegPassword, setShowRegPassword] = useState(false);
   const [agreedTerms, setAgreedTerms] = useState(false);
@@ -117,11 +119,11 @@ export default function AuthModal({
     setError('');
     try {
       const data = await apiRequest(`/api/auth/members/${encodeURIComponent(member._id)}`, { method: 'DELETE' });
-      if (data.token) setToken(data.token);
+      if (data.deletedSelf) setToken(data.token || '');
       setConfirmDeleteId(null);
       onAuthSuccess(data.user, data.members);
       notify(`Deleted account: ${member.name}`);
-      if (data.deletedSelf) onClose();
+      if (data.deletedSelf && onClose) onClose();
     } catch (err) {
       setError(
         err.message.includes('404')
@@ -435,6 +437,19 @@ export default function AuthModal({
                 </div>
               </div>
 
+              {!currentUser && (
+                <div className="cb-field">
+                  <label htmlFor="cb-reg-code">Family Invite Code (Optional — leave blank for new family)</label>
+                  <input
+                    id="cb-reg-code"
+                    className="cb-input"
+                    placeholder="e.g. CP-A1B2C3 (only if joining an existing family)"
+                    value={reg.familyCode}
+                    onChange={(e) => setReg({ ...reg, familyCode: e.target.value })}
+                  />
+                </div>
+              )}
+
               <div className="cb-checkboxes">
                 <label className="auth-check-row">
                   <input
@@ -529,18 +544,56 @@ export default function AuthModal({
                   Switch active caregiver or manage family circle accounts.
                 </p>
               </div>
-              <button
-                type="button"
-                className="btn btn-primary btn-sm"
-                onClick={() => {
-                  setSection('auth');
-                  setAuthView('signup');
-                  setError('');
-                }}
-              >
-                <UserPlus size={14} /> Add Account
-              </button>
+              <div className="row-actions">
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={() => {
+                    setSection('auth');
+                    setAuthView('signup');
+                    setError('');
+                  }}
+                >
+                  <UserPlus size={14} /> Add Member
+                </button>
+                {onSignOut && (
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => {
+                      onSignOut();
+                      if (onClose) onClose();
+                    }}
+                  >
+                    <LogOut size={14} /> Sign Out
+                  </button>
+                )}
+              </div>
             </div>
+
+            {currentUser?.familyId && (
+              <div className="list-row" style={{ alignItems: 'center', background: 'var(--bg)' }}>
+                <div>
+                  <div style={{ fontSize: '0.76rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', fontWeight: 700 }}>
+                    Private Family Invite Code
+                  </div>
+                  <strong style={{ fontSize: '1.1rem', letterSpacing: '0.06em' }}>{currentUser.familyId}</strong>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                    Share this code with family members so they can join your private Care Pilot workspace.
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(currentUser.familyId);
+                    notify(`Copied Family Code: ${currentUser.familyId}`);
+                  }}
+                >
+                  <Copy size={14} /> Copy Code
+                </button>
+              </div>
+            )}
 
             {error && <div className="alert-box alert-danger">{error}</div>}
 
@@ -588,9 +641,9 @@ export default function AuthModal({
                         <button
                           type="button"
                           className="btn btn-danger btn-sm"
-                          disabled={loading || members.length <= 1}
+                          disabled={loading}
                           onClick={() => setConfirmDeleteId(m._id)}
-                          title={members.length <= 1 ? 'At least one account must remain' : `Delete ${m.name}'s account`}
+                          title={`Delete ${m.name}'s account`}
                         >
                           <Trash2 size={14} /> Delete
                         </button>

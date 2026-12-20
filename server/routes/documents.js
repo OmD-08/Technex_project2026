@@ -23,8 +23,8 @@ const upload = multer({
   limits: { fileSize: 10 * 1024 * 1024 },
 });
 
-router.get('/', requirePermission('viewDocuments'), async (_req, res) => {
-  const docs = await store.find('documents');
+router.get('/', requirePermission('viewDocuments'), async (req, res) => {
+  const docs = await store.find('documents', { familyId: req.familyId });
   const sorted = [...docs].sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt));
   res.json(sorted);
 });
@@ -35,6 +35,7 @@ router.post('/', requirePermission('viewDocuments'), upload.single('file'), asyn
     return res.status(400).json({ error: 'Provide a document title or upload a file.' });
   }
   const doc = await store.create('documents', {
+    familyId: req.familyId,
     title: (title || req.file?.originalname || 'Medical Document').trim(),
     category: category || 'Prescription',
     fileName: req.file ? req.file.filename : '',
@@ -45,13 +46,13 @@ router.post('/', requirePermission('viewDocuments'), upload.single('file'), asyn
     notes: notes || '',
     uploadedAt: new Date().toISOString(),
   });
-  await store.logActivity(`Uploaded document: ${doc.title} (${doc.category})`, 'document', req.user?.name);
+  await store.logActivity(`Uploaded document: ${doc.title} (${doc.category})`, 'document', req.user?.name, '', req.familyId);
   res.status(201).json(doc);
 });
 
 router.get('/:id/download', requirePermission('viewDocuments'), async (req, res) => {
   const doc = await store.findById('documents', req.params.id);
-  if (!doc) return res.status(404).json({ error: 'Document not found' });
+  if (!doc || doc.familyId !== req.familyId) return res.status(404).json({ error: 'Document not found' });
   if (doc.fileName) {
     const fullPath = path.join(uploadDir, doc.fileName);
     if (fs.existsSync(fullPath)) {
@@ -74,13 +75,14 @@ router.get('/:id/download', requirePermission('viewDocuments'), async (req, res)
 });
 
 router.delete('/:id', requirePermission('viewDocuments'), async (req, res) => {
-  const removed = await store.deleteById('documents', req.params.id);
-  if (!removed) return res.status(404).json({ error: 'Document not found' });
-  if (removed.fileName) {
-    const fullPath = path.join(uploadDir, removed.fileName);
+  const existing = await store.findById('documents', req.params.id);
+  if (!existing || existing.familyId !== req.familyId) return res.status(404).json({ error: 'Document not found' });
+  await store.deleteById('documents', req.params.id);
+  if (existing.fileName) {
+    const fullPath = path.join(uploadDir, existing.fileName);
     if (fs.existsSync(fullPath)) fs.unlinkSync(fullPath);
   }
-  await store.logActivity(`Deleted document: ${removed.title}`, 'document', req.user?.name);
+  await store.logActivity(`Deleted document: ${existing.title}`, 'document', req.user?.name, '', req.familyId);
   res.json({ deleted: true });
 });
 

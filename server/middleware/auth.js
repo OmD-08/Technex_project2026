@@ -1,22 +1,25 @@
 const jwt = require('jsonwebtoken');
 const { store } = require('../config/db');
 
-const JWT_SECRET = process.env.JWT_SECRET || 'caresync_r3_technex26_secret_key';
+const JWT_SECRET = process.env.JWT_SECRET || 'carepilot_r3_technex26_secret_key';
 
 function signToken(member) {
   return jwt.sign(
     {
       id: member._id,
+      familyId: member.familyId,
       email: member.email,
       name: member.name,
       role: member.role,
     },
     JWT_SECRET,
-    { expiresIn: '7d' }
+    { expiresIn: '30d' }
   );
 }
 
 async function attachUser(req, _res, next) {
+  req.user = null;
+  req.familyId = null;
   const header = req.headers.authorization || '';
   if (header.startsWith('Bearer ')) {
     const token = header.slice(7);
@@ -25,32 +28,27 @@ async function attachUser(req, _res, next) {
       const member = await store.findById('members', payload.id);
       if (member) {
         req.user = member;
-        return next();
+        req.familyId = member.familyId;
       }
     } catch (_err) {
-      // Fallback to default member below
+      // Invalid or expired token -> stay unauthenticated
     }
   }
-  // Fallback when no accounts exist yet so a new user can set up their care circle right away
-  const members = await store.find('members');
-  req.user = members[0] || {
-    name: 'Caregiver',
-    role: 'Primary Caregiver',
-    permissions: {
-      viewVitals: true,
-      editMedications: true,
-      manageDuties: true,
-      viewDocuments: true,
-      receiveSOS: true,
-      managePrivacy: true,
-    },
-  };
+  next();
+}
+
+function requireAuth(req, res, next) {
+  if (!req.user || !req.familyId) {
+    return res.status(401).json({ error: 'Please sign in to access your family workspace.' });
+  }
   next();
 }
 
 function requirePermission(permissionKey) {
   return (req, res, next) => {
-    if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
+    if (!req.user || !req.familyId) {
+      return res.status(401).json({ error: 'Please sign in first.' });
+    }
     if (req.user.role === 'Primary Caregiver') return next();
     if (req.user.permissions && req.user.permissions[permissionKey]) return next();
     return res.status(403).json({
@@ -59,4 +57,4 @@ function requirePermission(permissionKey) {
   };
 }
 
-module.exports = { signToken, attachUser, requirePermission, JWT_SECRET };
+module.exports = { signToken, attachUser, requireAuth, requirePermission, JWT_SECRET };

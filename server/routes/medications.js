@@ -62,8 +62,8 @@ function detectInteractions(meds) {
   return warnings;
 }
 
-router.get('/', async (_req, res) => {
-  const medications = await store.find('medications');
+router.get('/', async (req, res) => {
+  const medications = await store.find('medications', { familyId: req.familyId });
   const refillAlerts = medications
     .filter((m) => Number(m.stockCount) <= Number(m.refillThreshold))
     .map((m) => ({
@@ -83,6 +83,7 @@ router.post('/', requirePermission('editMedications'), async (req, res) => {
     return res.status(400).json({ error: 'Medicine name, dosage, and schedule are required.' });
   }
   const med = await store.create('medications', {
+    familyId: req.familyId,
     name: name.trim(),
     dosage: dosage.trim(),
     schedule: schedule.trim(),
@@ -95,7 +96,7 @@ router.post('/', requirePermission('editMedications'), async (req, res) => {
     prescribedBy: prescribedBy || 'Family Doctor',
     lastUpdatedBy: req.user?.name || 'Family Caregiver',
   });
-  await store.logActivity(`Added medication: ${med.name} (${med.dosage})`, 'medication', req.user?.name, med.schedule);
+  await store.logActivity(`Added medication: ${med.name} (${med.dosage})`, 'medication', req.user?.name, med.schedule, req.familyId);
   res.status(201).json(med);
 });
 
@@ -105,7 +106,7 @@ router.patch('/:id/status', requirePermission('editMedications'), async (req, re
     return res.status(400).json({ error: 'Invalid status. Use taken, pending, or missed.' });
   }
   const existing = await store.findById('medications', req.params.id);
-  if (!existing) return res.status(404).json({ error: 'Medication not found.' });
+  if (!existing || existing.familyId !== req.familyId) return res.status(404).json({ error: 'Medication not found.' });
 
   let nextStock = Number(existing.stockCount ?? 0);
   if (status === 'taken' && existing.status !== 'taken' && nextStock > 0) {
@@ -123,7 +124,8 @@ router.patch('/:id/status', requirePermission('editMedications'), async (req, re
     `Marked ${existing.name} as ${status}`,
     'medication',
     req.user?.name,
-    `Remaining stock: ${nextStock} units`
+    `Remaining stock: ${nextStock} units`,
+    req.familyId
   );
   res.json(updated);
 });
@@ -131,7 +133,7 @@ router.patch('/:id/status', requirePermission('editMedications'), async (req, re
 router.patch('/:id/refill', requirePermission('editMedications'), async (req, res) => {
   const addUnits = Number(req.body.units || 15);
   const existing = await store.findById('medications', req.params.id);
-  if (!existing) return res.status(404).json({ error: 'Medication not found.' });
+  if (!existing || existing.familyId !== req.familyId) return res.status(404).json({ error: 'Medication not found.' });
 
   const updated = await store.updateById('medications', req.params.id, {
     stockCount: Number(existing.stockCount || 0) + addUnits,
@@ -141,15 +143,17 @@ router.patch('/:id/refill', requirePermission('editMedications'), async (req, re
     `Refilled ${existing.name} (+${addUnits} units)`,
     'medication',
     req.user?.name,
-    `New stock: ${updated.stockCount}`
+    `New stock: ${updated.stockCount}`,
+    req.familyId
   );
   res.json(updated);
 });
 
 router.delete('/:id', requirePermission('editMedications'), async (req, res) => {
-  const removed = await store.deleteById('medications', req.params.id);
-  if (!removed) return res.status(404).json({ error: 'Medication not found.' });
-  await store.logActivity(`Removed medication: ${removed.name}`, 'medication', req.user?.name);
+  const existing = await store.findById('medications', req.params.id);
+  if (!existing || existing.familyId !== req.familyId) return res.status(404).json({ error: 'Medication not found.' });
+  await store.deleteById('medications', req.params.id);
+  await store.logActivity(`Removed medication: ${existing.name}`, 'medication', req.user?.name, '', req.familyId);
   res.json({ deleted: true, id: req.params.id });
 });
 

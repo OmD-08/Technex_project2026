@@ -2,9 +2,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   LayoutDashboard, Users, CalendarClock, Sunrise,
   ShieldAlert, FolderLock, Watch,
-  Sun, Moon, UserCircle2, Menu, X, ArrowLeft, ArrowUp, LogIn, PhoneCall
+  Sun, Moon, UserCircle2, Menu, X, ArrowLeft, ArrowUp, LogOut, PhoneCall
 } from 'lucide-react';
-import { apiRequest } from './api/client';
+import { apiRequest, setToken } from './api/client';
 import { TRANSLATIONS } from './i18n/translations';
 import { Preloader } from './components/MotionEffects';
 import AuthModal from './components/AuthModal';
@@ -27,6 +27,7 @@ export default function App() {
   const [dashboard, setDashboard] = useState(null);
   const [members, setMembers] = useState([]);
   const [currentUser, setCurrentUser] = useState(null);
+  const [authChecked, setAuthChecked] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [authModalTab, setAuthModalTab] = useState('auth');
   const [cookieVisible, setCookieVisible] = useState(() => !localStorage.getItem('carepilot_cookie_consent'));
@@ -65,17 +66,42 @@ export default function App() {
 
   async function refreshCore() {
     try {
-      const [dash, mems, me] = await Promise.all([
+      const me = await apiRequest('/api/auth/me');
+      if (!me.user) {
+        setCurrentUser(null);
+        setDashboard(null);
+        setMembers([]);
+        setAuthChecked(true);
+        return;
+      }
+      setCurrentUser(me.user);
+      const [dash, mems] = await Promise.all([
         apiRequest('/api/dashboard'),
         apiRequest('/api/auth/members'),
-        apiRequest('/api/auth/me'),
       ]);
       setDashboard(dash);
       setMembers(mems);
-      setCurrentUser(me.user);
     } catch (err) {
-      notify(err.message);
+      if (String(err.message).includes('401') || String(err.message).toLowerCase().includes('sign in')) {
+        setToken('');
+        setCurrentUser(null);
+        setDashboard(null);
+        setMembers([]);
+      } else {
+        notify(err.message);
+      }
+    } finally {
+      setAuthChecked(true);
     }
+  }
+
+  function handleSignOut() {
+    setToken('');
+    setCurrentUser(null);
+    setDashboard(null);
+    setMembers([]);
+    setActiveTab('dashboard');
+    notify('Signed out of your family workspace.');
   }
 
   useEffect(() => {
@@ -131,6 +157,28 @@ export default function App() {
     });
   }
 
+  if (authChecked && !currentUser) {
+    return (
+      <div className="app-shell">
+        <Preloader />
+        <AuthModal
+          fullScreen
+          theme={theme}
+          initialTab="auth"
+          initialView="signin"
+          members={[]}
+          currentUser={null}
+          onAuthSuccess={(user) => {
+            setCurrentUser(user);
+            refreshCore();
+          }}
+          notify={notify}
+        />
+        {toast && <div className="toast" role="status">{toast}</div>}
+      </div>
+    );
+  }
+
   return (
     <div className="app-shell">
       <Preloader />
@@ -175,19 +223,20 @@ export default function App() {
           <button
             type="button"
             className="fit-pill"
-            onClick={() => openAuth('auth')}
-          >
-            <LogIn size={14} /> Sign In / Sign Up
-          </button>
-
-          <button
-            type="button"
-            className="fit-pill"
             onClick={() => openAuth('accounts')}
             title="Switch or manage family accounts"
           >
             <UserCircle2 size={15} />
             {currentUser ? `Accounts (${currentUser.name.split(' ')[0]})` : 'Accounts'}
+          </button>
+
+          <button
+            type="button"
+            className="fit-pill"
+            onClick={handleSignOut}
+            title="Sign out of your family workspace"
+          >
+            <LogOut size={14} /> Sign Out
           </button>
 
           <button
@@ -343,10 +392,11 @@ export default function App() {
           currentUser={currentUser}
           onClose={() => setShowAuthModal(false)}
           onAuthSuccess={(user, updatedMembers) => {
-            if (user) setCurrentUser(user);
+            setCurrentUser(user || null);
             if (Array.isArray(updatedMembers)) setMembers(updatedMembers);
             refreshCore();
           }}
+          onSignOut={handleSignOut}
           notify={notify}
         />
       )}

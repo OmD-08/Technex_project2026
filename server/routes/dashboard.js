@@ -3,7 +3,8 @@ const { store, getDbMode } = require('../config/db');
 
 const router = express.Router();
 
-router.get('/', async (_req, res) => {
+router.get('/', async (req, res) => {
+  const f = { familyId: req.familyId };
   const [
     profiles,
     medications,
@@ -14,14 +15,14 @@ router.get('/', async (_req, res) => {
     logs,
     members,
   ] = await Promise.all([
-    store.find('elderProfile'),
-    store.find('medications'),
-    store.find('duties'),
-    store.find('appointments'),
-    store.find('vitals'),
-    store.find('emergencyAlerts'),
-    store.find('activityLogs'),
-    store.find('members'),
+    store.find('elderProfile', f),
+    store.find('medications', f),
+    store.find('duties', f),
+    store.find('appointments', f),
+    store.find('vitals', f),
+    store.find('emergencyAlerts', f),
+    store.find('activityLogs', f),
+    store.find('members', f),
   ]);
 
   const takenMeds = medications.filter((m) => m.status === 'taken').length;
@@ -33,16 +34,16 @@ router.get('/', async (_req, res) => {
   const pendingDuties = duties.filter((d) => d.status !== 'completed').length;
   const escalatedDuties = duties.filter((d) => d.status === 'escalated' || d.status === 'reassigned').length;
 
-  const upcomingAppointments = appointments.filter((a) => a.status === 'upcoming').length;
+  const upcomingAppointments = appointments.filter((a) => a.type === 'appointment' && a.status === 'upcoming').length;
   const activeSOS = alerts.filter((a) => a.status === 'active').length;
 
   const sortedVitals = [...vitals].sort((a, b) => new Date(a.recordedAt) - new Date(b.recordedAt));
   const latestVital = sortedVitals[sortedVitals.length - 1] || null;
-
   const sortedLogs = [...logs].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
 
   res.json({
     psId: 'R3',
+    familyId: req.familyId,
     dbMode: getDbMode(),
     elder: profiles[0] || null,
     counters: {
@@ -68,18 +69,23 @@ router.get('/', async (_req, res) => {
 });
 
 router.put('/elder', async (req, res) => {
-  const profiles = await store.find('elderProfile');
-  if (!profiles.length) return res.status(404).json({ error: 'Elder profile not found' });
-  const updated = await store.updateById('elderProfile', profiles[0]._id, req.body);
-  await store.logActivity('Updated elder care profile & insurance details', 'profile', req.user?.name);
+  const profiles = await store.find('elderProfile', { familyId: req.familyId });
+  let updated;
+  if (!profiles.length) {
+    updated = await store.create('elderProfile', { ...req.body, familyId: req.familyId });
+  } else {
+    updated = await store.updateById('elderProfile', profiles[0]._id, { ...req.body, familyId: req.familyId });
+  }
+  await store.logActivity('Updated elder care profile & doctor details', 'profile', req.user?.name, '', req.familyId);
   res.json(updated);
 });
 
-router.get('/activity', async (_req, res) => {
+router.get('/activity', async (req, res) => {
+  const f = { familyId: req.familyId };
   const [logs, duties, members] = await Promise.all([
-    store.find('activityLogs'),
-    store.find('duties'),
-    store.find('members'),
+    store.find('activityLogs', f),
+    store.find('duties', f),
+    store.find('members', f),
   ]);
   const sortedLogs = [...logs].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
 

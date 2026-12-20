@@ -152,8 +152,9 @@ const store = {
     return removed;
   },
 
-  async logActivity(action, category = 'general', actor = 'Family Caregiver', details = '') {
+  async logActivity(action, category = 'general', actor = 'Family Caregiver', details = '', familyId = '') {
     return this.create('activityLogs', {
+      familyId,
       action,
       category,
       actor,

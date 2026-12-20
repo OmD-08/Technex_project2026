@@ -4,8 +4,8 @@ const { requirePermission } = require('../middleware/auth');
 
 const router = express.Router();
 
-router.get('/', async (_req, res) => {
-  const items = await store.find('appointments');
+router.get('/', async (req, res) => {
+  const items = await store.find('appointments', { familyId: req.familyId });
   res.json(items);
 });
 
@@ -15,6 +15,7 @@ router.post('/', requirePermission('manageDuties'), async (req, res) => {
     return res.status(400).json({ error: 'Title and time are required.' });
   }
   const item = await store.create('appointments', {
+    familyId: req.familyId,
     title: title.trim(),
     type: type === 'routine' ? 'routine' : 'appointment',
     date: date || new Date().toISOString().split('T')[0],
@@ -25,7 +26,7 @@ router.post('/', requirePermission('manageDuties'), async (req, res) => {
     notes: notes || '',
     status: 'upcoming',
   });
-  await store.logActivity(`Scheduled ${item.type}: ${item.title} (${item.time})`, 'routine', req.user?.name, item.location);
+  await store.logActivity(`Scheduled ${item.type}: ${item.title} (${item.time})`, 'routine', req.user?.name, item.location, req.familyId);
   res.status(201).json(item);
 });
 
@@ -35,16 +36,17 @@ router.patch('/:id/status', requirePermission('manageDuties'), async (req, res) 
     return res.status(400).json({ error: 'Invalid status' });
   }
   const existing = await store.findById('appointments', req.params.id);
-  if (!existing) return res.status(404).json({ error: 'Item not found' });
+  if (!existing || existing.familyId !== req.familyId) return res.status(404).json({ error: 'Item not found' });
   const updated = await store.updateById('appointments', req.params.id, { status });
-  await store.logActivity(`Marked ${existing.type} "${existing.title}" as ${status}`, 'routine', req.user?.name);
+  await store.logActivity(`Marked ${existing.type} "${existing.title}" as ${status}`, 'routine', req.user?.name, '', req.familyId);
   res.json(updated);
 });
 
 router.delete('/:id', requirePermission('manageDuties'), async (req, res) => {
-  const removed = await store.deleteById('appointments', req.params.id);
-  if (!removed) return res.status(404).json({ error: 'Item not found' });
-  await store.logActivity(`Removed ${removed.type}: ${removed.title}`, 'routine', req.user?.name);
+  const existing = await store.findById('appointments', req.params.id);
+  if (!existing || existing.familyId !== req.familyId) return res.status(404).json({ error: 'Item not found' });
+  await store.deleteById('appointments', req.params.id);
+  await store.logActivity(`Removed ${existing.type}: ${existing.title}`, 'routine', req.user?.name, '', req.familyId);
   res.json({ deleted: true, id: req.params.id });
 });
 
