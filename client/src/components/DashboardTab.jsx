@@ -575,39 +575,49 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
         )}
       </section>
 
-      {/* 4. BLOCK 3: Medicine Timetable with Tick, Restock Days & Contents */}
-      <section className="elder-block">
+      {/* 4. BLOCK 3: Compact Medicine Timetable & Stock */}
+      <section className="elder-block med-section-compact">
         <div className="elder-block-header">
           <div>
             <div className="section-eyebrow">Today's Medicine Schedule</div>
             <h2 className="elder-block-title">
-              <Pill size={24} /> Medicine Timetable & Stock
+              <Pill size={21} /> Medicine Timetable & Stock
             </h2>
-            <p className="elder-block-sub">
+            <p className="elder-block-sub" style={{ fontSize: '0.92rem' }}>
               Tap the tick box when a medicine is taken. ({counters.takenMeds} of {counters.totalMeds} taken today)
             </p>
           </div>
-          <div className="row-actions">
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => setShowQuickAdd((v) => !v)}
-            >
-              <Pencil size={15} /> {showQuickAdd ? 'Close Change Form' : 'Change Timetable'}
-            </button>
-            <button type="button" className="btn btn-secondary" onClick={() => onNavigate('medications')}>
-              Manage All
-            </button>
-          </div>
+          {!showQuickAdd && (
+            <div className="row-actions">
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() => setShowQuickAdd(true)}
+              >
+                <Pencil size={14} /> Change Timetable
+              </button>
+            </div>
+          )}
         </div>
 
+        {/* Polished Change Timetable Form — Opens smoothly at the TOP of the section */}
         {showQuickAdd && (
-          <form className="card" onSubmit={handleQuickAddMed} style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
-              <strong style={{ fontSize: '1.08rem' }}>Add / Update Medicine in Timetable</strong>
-              <span style={{ fontSize: '0.86rem', color: 'var(--text-muted)' }}>Or click "Manage All" to remove existing medicines</span>
+          <form className="med-change-form" onSubmit={handleQuickAddMed}>
+            <div className="med-change-form-head">
+              <div>
+                <strong>Add Medicine to Timetable</strong>
+                <span>Fill in the schedule and stock below to add a medicine.</span>
+              </div>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => setShowQuickAdd(false)}
+              >
+                Close
+              </button>
             </div>
-            <div className="form-grid">
+
+            <div className="med-change-grid-2">
               <div className="field">
                 <label>Medicine Name</label>
                 <input
@@ -628,6 +638,9 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
                   required
                 />
               </div>
+            </div>
+
+            <div className="med-change-grid-3">
               <div className="field">
                 <label>Time / Schedule</label>
                 <input
@@ -639,7 +652,7 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
                 />
               </div>
               <div className="field">
-                <label>Slot</label>
+                <label>Time Slot</label>
                 <select
                   className="select"
                   value={newMed.timeSlot}
@@ -661,16 +674,8 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
                   onChange={(e) => setNewMed({ ...newMed, stockCount: e.target.value })}
                 />
               </div>
-              <div className="field">
-                <label>Contents / Composition</label>
-                <input
-                  className="input"
-                  placeholder="e.g. Telmisartan 40mg"
-                  value={newMed.activeIngredient}
-                  onChange={(e) => setNewMed({ ...newMed, activeIngredient: e.target.value })}
-                />
-              </div>
             </div>
+
             <div className="field">
               <label>Instructions</label>
               <input
@@ -680,12 +685,13 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
                 onChange={(e) => setNewMed({ ...newMed, instructions: e.target.value })}
               />
             </div>
-            <div className="row-actions">
-              <button type="submit" className="btn btn-primary" disabled={busyMedId === 'new'}>
-                <Plus size={15} /> {busyMedId === 'new' ? 'Saving...' : 'Save to Timetable'}
+
+            <div className="row-actions" style={{ justifyContent: 'flex-end' }}>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={() => setShowQuickAdd(false)}>
+                Close
               </button>
-              <button type="button" className="btn btn-secondary" onClick={() => setShowQuickAdd(false)}>
-                Cancel
+              <button type="submit" className="btn btn-primary btn-sm" disabled={busyMedId === 'new'}>
+                <Plus size={14} /> {busyMedId === 'new' ? 'Saving...' : 'Save to Timetable'}
               </button>
             </div>
           </form>
@@ -708,7 +714,7 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
 
         <div className="med-timetable">
           {medications.length === 0 ? (
-            <div className="card" style={{ fontSize: '1.05rem' }}>No medicines scheduled yet.</div>
+            <div className="card" style={{ fontSize: '0.95rem', padding: '1.1rem' }}>No medicines scheduled yet.</div>
           ) : (
             medications.map((med) => {
               const isTaken = med.status === 'taken';
@@ -721,7 +727,7 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
               return (
                 <div key={med._id} className={`med-row-wrap ${isTaken ? 'is-taken' : ''} ${isLow ? 'is-low' : ''}`}>
                   <div className="med-row-main">
-                    {/* Big 1-Tap Tick Button */}
+                    {/* Compact 1-Tap Tick Button */}
                     <button
                       type="button"
                       className={`med-tick-btn ${isTaken ? 'checked' : ''}`}
@@ -730,13 +736,13 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
                       aria-label={isTaken ? `Unmark ${med.name} as taken` : `Mark ${med.name} as taken`}
                       title={isTaken ? 'Taken — tap to undo' : 'Tap to mark as taken'}
                     >
-                      {isTaken && <Check size={24} strokeWidth={3} />}
+                      {isTaken && <Check size={19} strokeWidth={3} />}
                     </button>
 
                     {/* Time & Medicine Name */}
                     <div className="med-info">
                       <div className="med-time-tag">
-                        <Clock size={14} /> {med.timeSlot || 'Daily'} • {med.schedule}
+                        <Clock size={12} /> {med.timeSlot || 'Daily'} • {med.schedule}
                       </div>
                       <div className="med-name-line">
                         <strong className="med-name">{med.name}</strong>
@@ -772,7 +778,7 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
                           disabled={isBusy}
                           onClick={() => quickRestock(med)}
                         >
-                          <RefreshCw size={13} /> +15
+                          <RefreshCw size={12} /> +15
                         </button>
                       )}
 
@@ -782,20 +788,16 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
                         onClick={() => setExpandedMedId(isExpanded ? null : med._id)}
                         aria-expanded={isExpanded}
                       >
-                        <Info size={15} />
+                        <Info size={14} />
                         <span>Details</span>
-                        {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                        {isExpanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
                       </button>
                     </div>
                   </div>
 
-                  {/* Expandable Medicine Content Panel */}
+                  {/* Expandable Medicine Details Panel (no Composition) */}
                   {isExpanded && (
                     <div className="med-content-drawer">
-                      <div className="med-content-item">
-                        <small>Active Content / Composition</small>
-                        <strong>{med.activeIngredient || med.name}</strong>
-                      </div>
                       <div className="med-content-item">
                         <small>Dosage & Schedule</small>
                         <strong>{med.dosage} • {med.timeSlot} ({med.schedule})</strong>
@@ -829,38 +831,14 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
         <div className="elder-shortcuts-grid">
           <button type="button" className="elder-shortcut-card" onClick={() => onNavigate('routines')}>
             <CalendarClock size={24} />
-            <strong>Routines & Visits</strong>
+            <strong>Doctor Appointments</strong>
             <span>{counters.upcomingAppointments} upcoming visits</span>
-          </button>
-
-          <button type="button" className="elder-shortcut-card danger-card" onClick={onOpenSOS}>
-            <ShieldAlert size={24} />
-            <strong>Emergency SOS & Guides</strong>
-            <span>108 / 112 & 9 first-aid guides</span>
           </button>
 
           <button type="button" className="elder-shortcut-card" onClick={() => onNavigate('documents')}>
             <FolderLock size={24} />
             <strong>Medical Documents</strong>
             <span>Prescriptions & reports</span>
-          </button>
-
-          <button type="button" className="elder-shortcut-card" onClick={() => onNavigate('reports')}>
-            <FileBarChart2 size={24} />
-            <strong>Monthly Reports</strong>
-            <span>Download or print summary</span>
-          </button>
-
-          <button type="button" className="elder-shortcut-card" onClick={() => onNavigate('privacy')}>
-            <Lock size={24} />
-            <strong>Privacy & Access</strong>
-            <span>Control who sees what</span>
-          </button>
-
-          <button type="button" className="elder-shortcut-card" onClick={() => onNavigate('activity')}>
-            <Activity size={24} />
-            <strong>Recent Activity</strong>
-            <span>{recentActivity[0]?.action || 'View family activity log'}</span>
           </button>
         </div>
       </section>

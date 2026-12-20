@@ -40,6 +40,8 @@ export default function AuthModal({
   notify,
   initialTab = 'auth',
   initialView = 'signin',
+  fullScreen = false,
+  theme = 'light',
 }) {
   const [section, setSection] = useState(initialTab); // 'auth' | 'accounts'
   const [authView, setAuthView] = useState(initialView); // 'signin' | 'signup'
@@ -74,7 +76,7 @@ export default function AuthModal({
       setToken(data.token);
       onAuthSuccess(data.user);
       notify(`Switched to ${data.user.name} (${data.user.role})`);
-      onClose();
+      if (onClose) onClose();
     } catch (err) {
       setError(err.message);
     } finally {
@@ -102,7 +104,7 @@ export default function AuthModal({
       setToken(data.token);
       onAuthSuccess(data.user);
       notify(`Signed in with ${provider} as ${data.user.name}`);
-      onClose();
+      if (onClose) onClose();
     } catch (err) {
       setError(err.message);
     } finally {
@@ -140,7 +142,7 @@ export default function AuthModal({
       setToken(data.token);
       onAuthSuccess(data.user);
       notify(`Signed in as ${data.user.name}`);
-      onClose();
+      if (onClose) onClose();
     } catch (err) {
       setError(err.message);
     } finally {
@@ -164,7 +166,7 @@ export default function AuthModal({
       setToken(data.token);
       onAuthSuccess(data.user);
       notify(`Welcome to Care Pilot, ${data.user.name}!`);
-      onClose();
+      if (onClose) onClose();
     } catch (err) {
       setError(err.message);
     } finally {
@@ -173,19 +175,24 @@ export default function AuthModal({
   }
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
+    <div
+      className={fullScreen ? 'auth-gate-screen' : 'modal-backdrop'}
+      onClick={fullScreen ? undefined : onClose}
+    >
       <div
-        className={`modal-card ${section === 'auth' ? 'cb-auth-card' : 'cb-accounts-card'}`}
+        className={`modal-card ${section === 'auth' ? 'cb-auth-card' : 'cb-accounts-card'} ${fullScreen ? 'auth-gate-card' : ''}`}
         onClick={(e) => e.stopPropagation()}
       >
-        <button
-          type="button"
-          className="cb-modal-close"
-          onClick={onClose}
-          aria-label="Close modal"
-        >
-          <X size={18} />
-        </button>
+        {!fullScreen && (
+          <button
+            type="button"
+            className="cb-modal-close"
+            onClick={onClose}
+            aria-label="Close modal"
+          >
+            <X size={18} />
+          </button>
+        )}
 
         {legalView ? (
           <div className="item-list" style={{ gap: '1rem', paddingTop: '0.5rem' }}>
@@ -214,7 +221,13 @@ export default function AuthModal({
           </div>
         ) : section === 'auth' && authView === 'signin' ? (
           <div className="cb-auth-body">
-            <div className="cb-brand">CARE PILOT</div>
+            <div className="cb-brand-wrap">
+              <img
+                src={theme === 'dark' ? '/care-pilot-logo-light.png' : '/care-pilot-logo.png'}
+                alt="Care Pilot"
+                className="auth-gate-logo"
+              />
+            </div>
             <h2 className="cb-heading">Please sign in to continue</h2>
 
             {error && <div className="alert-box alert-danger" style={{ marginBottom: '1rem' }}>{error}</div>}
@@ -338,7 +351,13 @@ export default function AuthModal({
           </div>
         ) : section === 'auth' && authView === 'signup' ? (
           <div className="cb-auth-body">
-            <div className="cb-brand">CARE PILOT</div>
+            <div className="cb-brand-wrap">
+              <img
+                src={theme === 'dark' ? '/care-pilot-logo-light.png' : '/care-pilot-logo.png'}
+                alt="Care Pilot"
+                className="auth-gate-logo"
+              />
+            </div>
             <h2 className="cb-heading">Create your free profile</h2>
 
             {error && <div className="alert-box alert-danger" style={{ marginBottom: '1rem' }}>{error}</div>}

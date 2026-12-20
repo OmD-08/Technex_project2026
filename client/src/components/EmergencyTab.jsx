@@ -1,20 +1,25 @@
 import React, { useEffect, useState } from 'react';
-import { ShieldAlert, PhoneCall, MapPin, Volume2, Plus, Trash2, CheckCircle2, WifiOff } from 'lucide-react';
+import {
+  ShieldAlert, PhoneCall, MapPin, Plus, Trash2, CheckCircle2,
+  Building2, Ambulance, UserRound, ExternalLink
+} from 'lucide-react';
 import { apiRequest } from '../api/client';
-import { getOfflineRescueGuides } from '../data/rescueGuides';
-import { speakText } from '../utils/speech';
 
-export default function EmergencyTab({ lang, onDataChanged, notify }) {
+export default function EmergencyTab({ onDataChanged, notify }) {
   const [data, setData] = useState({ contacts: [], alerts: [] });
-  const [guides] = useState(() => getOfflineRescueGuides());
-  const [sosMsg, setSosMsg] = useState('Need immediate assistance at home — please respond!');
-  const [sendingSos, setSendingSos] = useState(false);
+  const [selectedFamilyId, setSelectedFamilyId] = useState('');
+  const [sharingTarget, setSharingTarget] = useState(null);
+  const [lastShare, setLastShare] = useState(null);
+  const [showAddForm, setShowAddForm] = useState(false);
   const [newContact, setNewContact] = useState({ name: '', relation: '', phone: '', priority: 'high' });
 
   async function load() {
     try {
       const res = await apiRequest('/api/emergency');
       setData(res);
+      if (!selectedFamilyId && res.contacts?.length) {
+        setSelectedFamilyId(res.contacts[0]._id);
+      }
     } catch (err) {
       notify(err.message);
     }
@@ -24,11 +29,18 @@ export default function EmergencyTab({ lang, onDataChanged, notify }) {
     load();
   }, []);
 
-  async function triggerSOS() {
-    setSendingSos(true);
+  const primaryFamily =
+    data.contacts.find((c) => c._id === selectedFamilyId) || data.contacts[0] || null;
+
+  const activeAlerts = (data.alerts || []).filter((a) => a.status === 'active');
+
+  async function shareLocationWith(targetType, targetLabel) {
+    if (sharingTarget) return;
+    setSharingTarget(targetType);
+
     let latitude = null;
     let longitude = null;
-    let locationLabel = 'Home (Dharampeth, Nagpur)';
+    let locationLabel = 'Registered Home Address (Dharampeth, Nagpur)';
 
     if (navigator.geolocation) {
       try {
@@ -37,7 +49,7 @@ export default function EmergencyTab({ lang, onDataChanged, notify }) {
         );
         latitude = pos.coords.latitude;
         longitude = pos.coords.longitude;
-        locationLabel = 'Live Browser GPS';
+        locationLabel = 'Live GPS Location';
       } catch (_e) {
         // Fallback to registered home coordinates on backend
       }
@@ -46,25 +58,38 @@ export default function EmergencyTab({ lang, onDataChanged, notify }) {
     try {
       const alert = await apiRequest('/api/emergency/sos', {
         method: 'POST',
-        body: { message: sosMsg, latitude, longitude, locationLabel },
+        body: {
+          message: `Live location shared with ${targetLabel}`,
+          latitude,
+          longitude,
+          locationLabel,
+        },
+      });
+      setLastShare({
+        id: alert._id,
+        targetLabel,
+        locationLabel: alert.locationLabel || locationLabel,
+        latitude: alert.latitude,
+        longitude: alert.longitude,
+        time: new Date().toLocaleTimeString(),
       });
       await load();
-      onDataChanged();
-      speakText('Emergency SOS alert sent to all family members with location.', lang);
-      notify(`SOS sent to ${alert.notifiedMembers.length} family members!`);
+      if (onDataChanged) onDataChanged();
+      notify(`Location shared with ${targetLabel}`);
     } catch (err) {
       notify(err.message);
     } finally {
-      setSendingSos(false);
+      setSharingTarget(null);
     }
   }
 
   async function resolveAlert(id) {
     try {
       await apiRequest(`/api/emergency/sos/${id}/resolve`, { method: 'PATCH' });
+      if (lastShare?.id === id) setLastShare(null);
       await load();
-      onDataChanged();
-      notify('SOS alert marked as resolved');
+      if (onDataChanged) onDataChanged();
+      notify('Emergency alert marked as resolved');
     } catch (err) {
       notify(err.message);
     }
@@ -72,114 +97,284 @@ export default function EmergencyTab({ lang, onDataChanged, notify }) {
 
   async function addContact(e) {
     e.preventDefault();
+    if (!newContact.name.trim() || !newContact.phone.trim()) return;
     try {
       await apiRequest('/api/emergency/contacts', { method: 'POST', body: newContact });
       setNewContact({ name: '', relation: '', phone: '', priority: 'high' });
+      setShowAddForm(false);
       await load();
-      notify('Emergency contact added');
+      notify('Emergency number saved');
+    } catch (err) {
+      notify(err.message);
+    }
+  }
+
+  async function removeContact(id) {
+    try {
+      await apiRequest(`/api/emergency/contacts/${id}`, { method: 'DELETE' });
+      await load();
+      notify('Emergency number removed');
     } catch (err) {
       notify(err.message);
     }
   }
 
   return (
-    <>
-      {/* One-Tap Ambulance & SOS Broadcast */}
-      <div className="card" style={{ borderColor: 'rgba(198, 40, 40, 0.35)' }}>
+    <div className="sos-page">
+      {/* 1. Professional Emergency Dispatch Header & Direct Calls */}
+      <section className="card sos-card">
         <div className="card-header">
           <div>
-            <h2 className="card-title" style={{ color: 'var(--danger)' }}>
-              <ShieldAlert size={22} /> Emergency SOS & Ambulance Dialer
-            </h2>
-            <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
-              One-tap emergency call buttons (108, 112, 102) and instant family SOS alert with GPS location sharing.
+            <div className="section-eyebrow" style={{ marginBottom: '0.2rem' }}>Emergency Response</div>
+            <h2 className="card-title"><ShieldAlert size={20} color="var(--danger)" /> Emergency SOS & Direct Calls</h2>
+            <p className="duties-sub">
+              Reach emergency ambulance services or your designated family contact immediately.
+            </p>
+          </div>
+          {activeAlerts.length > 0 && (
+            <span className="badge badge-danger">{activeAlerts.length} Active Alert</span>
+          )}
+        </div>
+
+        <div className="sos-call-grid">
+          {/* Call Ambulance */}
+          <div className="sos-action-tile sos-tile-ambulance">
+            <div className="sos-tile-top">
+              <div className="sos-tile-icon danger">
+                <Ambulance size={22} />
+              </div>
+              <span className="badge badge-danger">24×7 Dispatch</span>
+            </div>
+            <div>
+              <h3 className="sos-tile-title">Ambulance Service</h3>
+              <p className="sos-tile-meta">Emergency Medical Ambulance • Dial <strong>108</strong></p>
+            </div>
+            <a href="tel:108" className="btn btn-danger" style={{ width: '100%' }}>
+              <PhoneCall size={16} /> Call Ambulance (108)
+            </a>
+          </div>
+
+          {/* Call One Family Member */}
+          <div className="sos-action-tile">
+            <div className="sos-tile-top">
+              <div className="sos-tile-icon neutral">
+                <UserRound size={22} />
+              </div>
+              {data.contacts.length > 1 && (
+                <select
+                  className="select sos-family-select"
+                  aria-label="Select family member to call"
+                  value={primaryFamily?._id || ''}
+                  onChange={(e) => setSelectedFamilyId(e.target.value)}
+                >
+                  {data.contacts.map((c) => (
+                    <option key={c._id} value={c._id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
+            <div>
+              <h3 className="sos-tile-title">
+                {primaryFamily ? primaryFamily.name : 'Family Emergency Contact'}
+              </h3>
+              <p className="sos-tile-meta">
+                {primaryFamily
+                  ? `${primaryFamily.relation || 'Family'} • ${primaryFamily.phone}`
+                  : 'Add a family number below to enable one-tap calling.'}
+              </p>
+            </div>
+            {primaryFamily ? (
+              <a href={`tel:${primaryFamily.phone}`} className="btn btn-primary" style={{ width: '100%' }}>
+                <PhoneCall size={16} /> Call {primaryFamily.name.split(' ')[0]}
+              </a>
+            ) : (
+              <button type="button" className="btn btn-secondary" style={{ width: '100%' }} onClick={() => setShowAddForm(true)}>
+                <Plus size={16} /> Add Family Number
+              </button>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* 2. Live Location Sharing (Ambulance, Hospital & Family Member) */}
+      <section className="card sos-card">
+        <div className="card-header">
+          <div>
+            <div className="section-eyebrow" style={{ marginBottom: '0.2rem' }}>GPS Coordinates</div>
+            <h2 className="card-title"><MapPin size={20} /> Share Live Location</h2>
+            <p className="duties-sub">
+              Send your current GPS location and map pin directly to emergency responders or family.
             </p>
           </div>
         </div>
 
-        {/* Ambulance tel: links */}
-        <div className="grid-3" style={{ marginBottom: '1.25rem' }}>
-          <a href="tel:108" className="btn btn-danger" style={{ padding: '1rem', fontSize: '1.05rem' }}>
-            <PhoneCall size={20} /> Call Ambulance — 108
-          </a>
-          <a href="tel:112" className="btn btn-danger" style={{ padding: '1rem', fontSize: '1.05rem', background: '#9a1b1b' }}>
-            <PhoneCall size={20} /> National Emergency — 112
-          </a>
-          <a href="tel:102" className="btn btn-warning" style={{ padding: '1rem', fontSize: '1.05rem' }}>
-            <PhoneCall size={20} /> Medical Helpline — 102
-          </a>
+        <div className="sos-share-grid">
+          <button
+            type="button"
+            className="sos-share-card"
+            disabled={Boolean(sharingTarget)}
+            onClick={() => shareLocationWith('ambulance', 'Ambulance Dispatch (108)')}
+          >
+            <Ambulance size={20} color="var(--danger)" />
+            <strong>{sharingTarget === 'ambulance' ? 'Sharing location...' : 'Share with Ambulance'}</strong>
+            <span>Send GPS pin to 108 emergency dispatch</span>
+          </button>
+
+          <button
+            type="button"
+            className="sos-share-card"
+            disabled={Boolean(sharingTarget)}
+            onClick={() => shareLocationWith('hospital', 'Primary Hospital Emergency Desk')}
+          >
+            <Building2 size={20} color="var(--info)" />
+            <strong>{sharingTarget === 'hospital' ? 'Sharing location...' : 'Share with Hospital'}</strong>
+            <span>Notify nearest hospital emergency desk</span>
+          </button>
+
+          <button
+            type="button"
+            className="sos-share-card"
+            disabled={Boolean(sharingTarget)}
+            onClick={() =>
+              shareLocationWith(
+                'family',
+                primaryFamily ? `${primaryFamily.name} (${primaryFamily.phone})` : 'Family Member'
+              )
+            }
+          >
+            <UserRound size={20} color="var(--success)" />
+            <strong>{sharingTarget === 'family' ? 'Sharing location...' : 'Share with Family Member'}</strong>
+            <span>
+              {primaryFamily ? `Send live pin to ${primaryFamily.name}` : 'Send live pin to family contact'}
+            </span>
+          </button>
         </div>
 
-        {/* Broadcast SOS with Location Sharing */}
-        <div className="list-row" style={{ flexDirection: 'column', gap: '0.75rem', background: 'var(--danger-bg)' }}>
-          <div style={{ width: '100%', display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-            <input
-              className="input"
-              style={{ flex: 1, minWidth: '240px', background: 'var(--surface)' }}
-              value={sosMsg}
-              onChange={(e) => setSosMsg(e.target.value)}
-              placeholder="Emergency message to all family members..."
-            />
-            <button className="btn btn-danger" disabled={sendingSos} onClick={triggerSOS}>
-              <MapPin size={16} /> {sendingSos ? 'Sending SOS & GPS...' : 'Alert All Family + Share Location'}
-            </button>
-          </div>
-        </div>
-
-        {/* Active & Past SOS Alerts */}
-        {data.alerts.length > 0 && (
-          <div className="item-list" style={{ marginTop: '1rem' }}>
-            {data.alerts.map((a) => (
-              <div key={a._id} className={`alert-box ${a.status === 'active' ? 'alert-danger' : 'alert-success'}`} style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
+        {/* Active Location Share Confirmation */}
+        {(lastShare || activeAlerts.length > 0) && (
+          <div className="sos-active-list">
+            {activeAlerts.slice(0, 3).map((a) => (
+              <div key={a._id} className="sos-status-strip">
                 <div>
-                  <strong>{a.status === 'active' ? 'ACTIVE SOS ALERT' : 'Resolved SOS'} — {a.message}</strong>
-                  <div style={{ fontSize: '0.82rem', marginTop: '0.2rem' }}>
-                    Notified: {(a.notifiedMembers || []).join(', ')}
-                  </div>
-                  <div style={{ fontSize: '0.82rem', marginTop: '0.2rem' }}>
-                    Location: {a.locationLabel} ({a.latitude?.toFixed(4)}, {a.longitude?.toFixed(4)}) —{' '}
-                    <a
-                      href={`https://www.openstreetmap.org/?mlat=${a.latitude}&mlon=${a.longitude}#map=16/${a.latitude}/${a.longitude}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      style={{ color: 'inherit', fontWeight: 700 }}
-                    >
-                      Open Live Map Pin ↗
-                    </a>
+                  <strong>{a.message}</strong>
+                  <div className="sos-status-meta">
+                    {a.locationLabel} ({a.latitude?.toFixed(4)}, {a.longitude?.toFixed(4)})
+                    {a.latitude && a.longitude && (
+                      <>
+                        {' '}•{' '}
+                        <a
+                          href={`https://www.openstreetmap.org/?mlat=${a.latitude}&mlon=${a.longitude}#map=16/${a.latitude}/${a.longitude}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="sos-map-link"
+                        >
+                          View Map Pin <ExternalLink size={12} />
+                        </a>
+                      </>
+                    )}
                   </div>
                 </div>
-                {a.status === 'active' && (
-                  <button className="btn btn-success btn-sm" onClick={() => resolveAlert(a._id)}>
-                    <CheckCircle2 size={14} /> Mark Safe / Resolved
-                  </button>
-                )}
+                <button type="button" className="btn btn-success btn-sm" onClick={() => resolveAlert(a._id)}>
+                  <CheckCircle2 size={14} /> Mark Resolved
+                </button>
               </div>
             ))}
           </div>
         )}
-      </div>
+      </section>
 
-      {/* Emergency Contacts */}
-      <div className="card">
+      {/* 3. Saved Emergency Numbers + Collapsible Add Number Option */}
+      <section className="card sos-card">
         <div className="card-header">
-          <h2 className="card-title"><PhoneCall size={20} /> Family & Medical Emergency Contacts</h2>
+          <div>
+            <div className="section-eyebrow" style={{ marginBottom: '0.2rem' }}>Directory</div>
+            <h2 className="card-title"><PhoneCall size={20} /> Emergency Numbers</h2>
+            <p className="duties-sub">
+              Manage trusted family, hospital, and doctor numbers for quick access.
+            </p>
+          </div>
+          {!showAddForm && (
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => setShowAddForm(true)}>
+              <Plus size={15} /> Add Number
+            </button>
+          )}
         </div>
-        <div className="grid-2" style={{ marginBottom: '1rem' }}>
-          {data.contacts.map((c) => (
-            <div key={c._id} className="list-row">
+
+        {showAddForm && (
+          <form onSubmit={addContact} className="med-change-form" style={{ marginBottom: '1rem' }}>
+            <div className="med-change-form-head">
               <div>
-                <strong>{c.name}</strong> <span className="badge badge-neutral">{c.relation}</span>
-                <div style={{ fontSize: '0.88rem', marginTop: '0.2rem' }}>{c.phone}</div>
+                <strong>Add Emergency Number</strong>
+                <span>Save a family member, hospital desk, or physician contact.</span>
+              </div>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={() => setShowAddForm(false)}>
+                Close
+              </button>
+            </div>
+
+            <div className="med-change-grid-3">
+              <div className="field">
+                <label>Contact Name</label>
+                <input
+                  className="input"
+                  placeholder="e.g. Priya Deshmukh"
+                  value={newContact.name}
+                  onChange={(e) => setNewContact({ ...newContact, name: e.target.value })}
+                  required
+                />
+              </div>
+              <div className="field">
+                <label>Relation / Role</label>
+                <input
+                  className="input"
+                  placeholder="e.g. Daughter / Hospital"
+                  value={newContact.relation}
+                  onChange={(e) => setNewContact({ ...newContact, relation: e.target.value })}
+                />
+              </div>
+              <div className="field">
+                <label>Phone Number</label>
+                <input
+                  className="input"
+                  placeholder="e.g. +91 98230 11223"
+                  value={newContact.phone}
+                  onChange={(e) => setNewContact({ ...newContact, phone: e.target.value })}
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="row-actions" style={{ justifyContent: 'flex-end' }}>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={() => setShowAddForm(false)}>
+                Close
+              </button>
+              <button type="submit" className="btn btn-primary btn-sm">
+                <Plus size={14} /> Save Number
+              </button>
+            </div>
+          </form>
+        )}
+
+        <div className="sos-contacts-grid">
+          {data.contacts.map((c) => (
+            <div key={c._id} className="sos-contact-row">
+              <div>
+                <strong>{c.name}</strong>{' '}
+                {c.relation && <span className="badge badge-neutral">{c.relation}</span>}
+                <div className="sos-contact-phone">{c.phone}</div>
               </div>
               <div className="row-actions">
-                <a href={`tel:${c.phone}`} className="btn btn-primary btn-sm"><PhoneCall size={14} /> Call</a>
+                <a href={`tel:${c.phone}`} className="btn btn-primary btn-sm">
+                  <PhoneCall size={14} /> Call
+                </a>
                 <button
+                  type="button"
                   className="btn btn-secondary btn-sm"
-                  onClick={async () => {
-                    await apiRequest(`/api/emergency/contacts/${c._id}`, { method: 'DELETE' });
-                    load();
-                    notify('Contact removed');
-                  }}
+                  onClick={() => removeContact(c._id)}
+                  aria-label={`Remove ${c.name}`}
+                  title="Remove number"
                 >
                   <Trash2 size={14} />
                 </button>
@@ -187,49 +382,7 @@ export default function EmergencyTab({ lang, onDataChanged, notify }) {
             </div>
           ))}
         </div>
-        <form onSubmit={addContact} className="form-grid">
-          <input className="input" placeholder="Name" value={newContact.name} onChange={(e) => setNewContact({ ...newContact, name: e.target.value })} required />
-          <input className="input" placeholder="Relation / Role" value={newContact.relation} onChange={(e) => setNewContact({ ...newContact, relation: e.target.value })} />
-          <input className="input" placeholder="Phone number" value={newContact.phone} onChange={(e) => setNewContact({ ...newContact, phone: e.target.value })} required />
-          <button className="btn btn-primary" type="submit"><Plus size={15} /> Add Contact</button>
-        </form>
-      </div>
-
-      {/* 9 Offline-Ready Rescue Guides using native HTML <details> */}
-      <div className="card">
-        <div className="card-header">
-          <div>
-            <h2 className="card-title">First-Aid & Rescue Guides (All 9 Emergencies)</h2>
-            <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
-              Built with native expandable HTML &lt;details&gt; elements and cached locally for instant offline access.
-            </p>
-          </div>
-          <span className="badge badge-success"><WifiOff size={13} /> Offline Ready</span>
-        </div>
-
-        <div className="item-list">
-          {guides.map((g) => (
-            <details key={g.id} className="rescue-guide">
-              <summary>
-                <span>{g.title}</span>
-                <span className="badge badge-danger">{g.urgency}</span>
-              </summary>
-              <p style={{ fontSize: '0.86rem', color: 'var(--text-muted)', marginTop: '0.5rem' }}>{g.summary}</p>
-              <ol className="rescue-steps">
-                {g.steps.map((s, idx) => <li key={idx}>{s}</li>)}
-              </ol>
-              <div style={{ marginTop: '0.75rem' }}>
-                <button
-                  className="btn btn-secondary btn-sm"
-                  onClick={() => speakText(`${g.title}. ${g.steps.join(' ')}`, lang)}
-                >
-                  <Volume2 size={14} /> Read Steps Aloud
-                </button>
-              </div>
-            </details>
-          ))}
-        </div>
-      </div>
-    </>
+      </section>
+    </div>
   );
 }

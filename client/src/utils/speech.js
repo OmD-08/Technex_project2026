@@ -4,6 +4,8 @@ export function isSpeechSupported() {
 
 let cachedVoices = [];
 let activeQueueId = 0;
+let activeUtterance = null; // Prevent Chromium GC from dropping utterances mid-speech
+let resumeTimer = null;
 
 function loadVoices() {
   if (!isSpeechSupported()) return [];
@@ -19,47 +21,44 @@ if (isSpeechSupported()) {
   };
 }
 
-// Prioritize ultra-natural Neural / Online / Google human voices over robotic SAPI voices
 const PREFERRED_VOICE_PATTERNS = [
   /neerja.*natural/i,
   /aria.*natural/i,
   /jenny.*natural/i,
   /ava.*natural/i,
   /sonia.*natural/i,
-  /emma.*natural/i,
-  /libby.*natural/i,
   /natural/i,
   /neural/i,
   /google uk english female/i,
   /google us english/i,
   /google.*english/i,
   /samantha/i,
-  /veena/i,
-  /karen/i,
-  /moira/i,
   /heera/i,
   /zira/i,
+  /david/i,
 ];
 
-export function pickHumanVoice(lang = 'en') {
+export function pickHumanVoice(lang = 'en', { localOnly = false } = {}) {
   const voices = loadVoices();
   if (!voices.length) return null;
 
   const langPrefix = lang === 'hi' ? 'hi' : lang === 'mr' ? 'mr' : 'en';
-  const matchingLang = voices.filter((v) => (v.lang || '').toLowerCase().startsWith(langPrefix));
-  const pool = matchingLang.length ? matchingLang : voices;
+  let pool = voices.filter((v) => (v.lang || '').toLowerCase().startsWith(langPrefix));
+  if (!pool.length) pool = voices;
+
+  if (localOnly) {
+    const localPool = pool.filter((v) => v.localService);
+    if (localPool.length) pool = localPool;
+  }
 
   for (const pattern of PREFERRED_VOICE_PATTERNS) {
     const found = pool.find((v) => pattern.test(v.name || ''));
     if (found) return found;
   }
 
-  // Prefer non-local (cloud neural) voices if available, otherwise first matching voice
-  const onlineVoice = pool.find((v) => v.localService === false);
-  return onlineVoice || pool[0] || null;
+  return pool[0] || null;
 }
 
-// Convert medical abbreviations & symbols into natural spoken words
 function humanizeForSpeech(rawText) {
   return String(rawText || '')
     .replace(/\bBP\b/g, 'blood pressure')
@@ -74,13 +73,22 @@ function humanizeForSpeech(rawText) {
     .trim();
 }
 
+function clearTimers() {
+  if (resumeTimer) {
+    window.clearInterval(resumeTimer);
+    resumeTimer = null;
+  }
+}
+
 export function speakText(text, lang = 'en', callbacks = {}) {
   if (!isSpeechSupported() || !text) return false;
-  window.speechSynthesis.cancel();
+
   const queueId = ++activeQueueId;
+  clearTimers();
+  activeUtterance = null;
+  window.speechSynthesis.cancel();
 
   const cleaned = humanizeForSpeech(text);
-  // Break into natural sentences so speech breathes smoothly instead of droning
   const chunks = cleaned
     .split(/(?<=[.!?])\s+/)
     .map((s) => s.trim())
@@ -88,27 +96,36 @@ export function speakText(text, lang = 'en', callbacks = {}) {
 
   if (!chunks.length) return false;
 
-  const voice = pickHumanVoice(lang);
-  const langMap = { en: 'en-IN', hi: 'hi-IN', mr: 'mr-IN' };
-  const targetLang = voice?.lang || langMap[lang] || 'en-US';
-
   let started = false;
+  let useLocalFallback = false;
 
-  function speakChunk(index) {
+  function speakChunk(index, retriedLocal = false) {
     if (queueId !== activeQueueId) return;
     if (index >= chunks.length) {
+      clearTimers();
+      activeUtterance = null;
       if (typeof callbacks.onEnd === 'function') callbacks.onEnd();
       return;
     }
 
+    const voice = pickHumanVoice(lang, { localOnly: useLocalFallback || retriedLocal });
+    const langMap = { en: 'en-IN', hi: 'hi-IN', mr: 'mr-IN' };
+    const targetLang = voice?.lang || langMap[lang] || 'en-US';
+
     const utterance = new SpeechSynthesisUtterance(chunks[index]);
-    if (voice) utterance.voice = voice;
+    activeUtterance = utterance;
+    if (voice && !retriedLocal) {
+      utterance.voice = voice;
+    } else if (retriedLocal && voice?.localService) {
+      utterance.voice = voice;
+    }
     utterance.lang = targetLang;
     utterance.rate = 0.96;
-    utterance.pitch = 1.03;
+    utterance.pitch = 1.0;
     utterance.volume = 1;
 
     utterance.onstart = () => {
+      if (queueId !== activeQueueId) return;
       if (!started && typeof callbacks.onStart === 'function') {
         started = true;
         callbacks.onStart();
@@ -118,26 +135,62 @@ export function speakText(text, lang = 'en', callbacks = {}) {
     utterance.onend = () => {
       if (queueId !== activeQueueId) return;
       if (index + 1 < chunks.length) {
-        window.setTimeout(() => speakChunk(index + 1), 180);
-      } else if (typeof callbacks.onEnd === 'function') {
-        callbacks.onEnd();
+        window.setTimeout(() => speakChunk(index + 1, false), 140);
+      } else {
+        clearTimers();
+        activeUtterance = null;
+        if (typeof callbacks.onEnd === 'function') callbacks.onEnd();
       }
     };
 
-    utterance.onerror = () => {
+    utterance.onerror = (evt) => {
       if (queueId !== activeQueueId) return;
+      // If a cloud/neural voice failed, immediately retry with local Windows/system voice
+      if (!retriedLocal && evt?.error !== 'canceled' && evt?.error !== 'interrupted') {
+        useLocalFallback = true;
+        window.setTimeout(() => speakChunk(index, true), 60);
+        return;
+      }
+      clearTimers();
+      activeUtterance = null;
       if (typeof callbacks.onEnd === 'function') callbacks.onEnd();
     };
 
-    window.speechSynthesis.speak(utterance);
+    try {
+      window.speechSynthesis.resume();
+      window.speechSynthesis.speak(utterance);
+    } catch {
+      clearTimers();
+      activeUtterance = null;
+      if (typeof callbacks.onEnd === 'function') callbacks.onEnd();
+    }
   }
 
-  speakChunk(0);
+  // Keep Chromium from pausing longer speeches
+  resumeTimer = window.setInterval(() => {
+    if (queueId !== activeQueueId) {
+      clearTimers();
+      return;
+    }
+    if (window.speechSynthesis.paused) {
+      window.speechSynthesis.resume();
+    }
+  }, 5000);
+
+  // Brief delay after cancel() prevents Chrome/Edge on Windows from dropping the first utterance
+  window.setTimeout(() => {
+    if (queueId === activeQueueId) {
+      speakChunk(0, false);
+    }
+  }, 60);
+
   return true;
 }
 
 export function stopSpeaking() {
   activeQueueId += 1;
+  clearTimers();
+  activeUtterance = null;
   if (isSpeechSupported()) {
     window.speechSynthesis.cancel();
   }

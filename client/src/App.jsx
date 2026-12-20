@@ -1,23 +1,19 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  LayoutDashboard, Pill, Users, CalendarClock, Utensils,
-  ShieldAlert, FolderLock, Activity, FileBarChart2, Lock,
-  Sun, Moon, UserCircle2, Menu, X, ArrowLeft, LogIn, PhoneCall
+  LayoutDashboard, Users, CalendarClock,
+  ShieldAlert, FolderLock, Watch,
+  Sun, Moon, UserCircle2, Menu, X, ArrowLeft, ArrowUp, LogIn, PhoneCall
 } from 'lucide-react';
 import { apiRequest } from './api/client';
 import { TRANSLATIONS } from './i18n/translations';
 import { Preloader } from './components/MotionEffects';
 import AuthModal from './components/AuthModal';
 import DashboardTab from './components/DashboardTab';
-import MedicationsTab from './components/MedicationsTab';
 import DutiesTab from './components/DutiesTab';
 import RoutinesTab from './components/RoutinesTab';
-import HealthPlanTab from './components/HealthPlanTab';
 import EmergencyTab from './components/EmergencyTab';
 import DocumentsTab from './components/DocumentsTab';
-import ActivityTab from './components/ActivityTab';
-import ReportsTab from './components/ReportsTab';
-import PrivacyTab from './components/PrivacyTab';
+import AppleWatchCard from './components/AppleWatchCard';
 import CookieBanner from './components/CookieBanner';
 
 export default function App() {
@@ -91,25 +87,15 @@ export default function App() {
       label: 'Daily Care',
       items: [
         { id: 'dashboard', label: t.nav.dashboard, icon: LayoutDashboard },
-        { id: 'medications', label: t.nav.medications, icon: Pill, badge: counters.missedMeds || counters.lowStockMeds || null, danger: Boolean(counters.missedMeds) },
         { id: 'duties', label: t.nav.duties, icon: Users, badge: counters.pendingDuties || null },
-        { id: 'routines', label: t.nav.routines, icon: CalendarClock, badge: counters.upcomingAppointments || null },
+        { id: 'routines', label: 'Doctor Appointments', icon: CalendarClock, badge: counters.upcomingAppointments || null },
       ],
     },
     {
-      label: 'Health & Safety',
+      label: 'Devices & Records',
       items: [
-        { id: 'health', label: t.nav.health, icon: Utensils },
-        { id: 'emergency', label: t.nav.emergency, icon: ShieldAlert, badge: counters.activeSOS || null, danger: Boolean(counters.activeSOS) },
+        { id: 'watch', label: 'Apple Watch Monitor', icon: Watch },
         { id: 'documents', label: t.nav.documents, icon: FolderLock },
-      ],
-    },
-    {
-      label: 'Records & Privacy',
-      items: [
-        { id: 'activity', label: t.nav.activity, icon: Activity },
-        { id: 'reports', label: t.nav.reports, icon: FileBarChart2 },
-        { id: 'privacy', label: t.nav.privacy, icon: Lock },
       ],
     },
   ];
@@ -280,8 +266,10 @@ export default function App() {
               <button type="button" className="btn btn-secondary btn-sm" onClick={goBackHome}>
                 <ArrowLeft size={15} /> Back to Home
               </button>
-              {currentNavItem && (
-                <span className="badge badge-neutral">{currentNavItem.label}</span>
+              {(currentNavItem || activeTab === 'emergency') && (
+                <span className="badge badge-neutral">
+                  {currentNavItem ? currentNavItem.label : 'Emergency SOS'}
+                </span>
               )}
             </div>
           )}
@@ -296,17 +284,11 @@ export default function App() {
               notify={notify}
             />
           )}
-          {activeTab === 'medications' && (
-            <MedicationsTab lang={lang} onDataChanged={refreshCore} notify={notify} />
-          )}
           {activeTab === 'duties' && (
             <DutiesTab members={members} onDataChanged={refreshCore} notify={notify} />
           )}
           {activeTab === 'routines' && (
             <RoutinesTab members={members} lang={lang} onDataChanged={refreshCore} notify={notify} />
-          )}
-          {activeTab === 'health' && (
-            <HealthPlanTab onDataChanged={refreshCore} notify={notify} />
           )}
           {activeTab === 'emergency' && (
             <EmergencyTab lang={lang} onDataChanged={refreshCore} notify={notify} />
@@ -314,16 +296,22 @@ export default function App() {
           {activeTab === 'documents' && (
             <DocumentsTab notify={notify} />
           )}
-          {activeTab === 'activity' && (
-            <ActivityTab notify={notify} />
-          )}
-          {activeTab === 'reports' && (
-            <ReportsTab notify={notify} />
-          )}
-          {activeTab === 'privacy' && (
-            <PrivacyTab currentUser={currentUser} onMembersUpdated={refreshCore} notify={notify} />
+          {activeTab === 'watch' && (
+            <AppleWatchCard onDataChanged={refreshCore} notify={notify} />
           )}
         </main>
+
+        {/* Back to Top placed cleanly at the bottom of the page above the footer */}
+        <div className="page-end-top-wrap no-print">
+          <button
+            type="button"
+            className="page-end-top-btn"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            aria-label="Back to top"
+          >
+            <ArrowUp size={15} /> Back to Top
+          </button>
+        </div>
       </div>
 
       <footer className="site-footer">
@@ -333,12 +321,6 @@ export default function App() {
           </div>
           <div className="site-footer-links">
             <span>© {new Date().getFullYear()} Care Pilot. All rights reserved.</span>
-            <button type="button" className="footer-link-btn" onClick={() => openAuth('auth')}>
-              Sign In / Sign Up
-            </button>
-            <button type="button" className="footer-link-btn" onClick={() => openAuth('accounts')}>
-              Accounts
-            </button>
             <button type="button" className="footer-link-btn" onClick={() => setCookieVisible(true)}>
               Cookie Preferences
             </button>
@@ -349,6 +331,7 @@ export default function App() {
       {showAuthModal && (
         <AuthModal
           key={authModalTab}
+          theme={theme}
           initialTab={authModalTab}
           members={members}
           currentUser={currentUser}
