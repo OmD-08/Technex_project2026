@@ -3,7 +3,7 @@ import {
   Pill, CalendarClock, PhoneCall, Activity, ShieldAlert, FolderLock,
   FileBarChart2, Lock, Volume2, Square, Check, HeartPulse, Droplets,
   UserCheck, Clock, RefreshCw, Plus, Pencil, Info, ChevronDown, ChevronUp,
-  CalendarPlus, AlarmClock
+  CalendarPlus, AlarmClock, Sunrise
 } from 'lucide-react';
 import { apiRequest } from '../api/client';
 import { speakText, stopSpeaking } from '../utils/speech';
@@ -829,6 +829,12 @@ export default function DashboardTab({ dashboard, t, lang, onNavigate, onOpenSOS
         </div>
 
         <div className="elder-shortcuts-grid">
+          <button type="button" className="elder-shortcut-card" onClick={() => onNavigate('daily-routine')}>
+            <Sunrise size={24} />
+            <strong>Daily Routine</strong>
+            <span>Meals, walks, hydration & rest</span>
+          </button>
+
           <button type="button" className="elder-shortcut-card" onClick={() => onNavigate('routines')}>
             <CalendarClock size={24} />
             <strong>Doctor Appointments</strong>

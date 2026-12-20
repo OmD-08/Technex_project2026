@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  LayoutDashboard, Users, CalendarClock,
+  LayoutDashboard, Users, CalendarClock, Sunrise,
   ShieldAlert, FolderLock, Watch,
   Sun, Moon, UserCircle2, Menu, X, ArrowLeft, ArrowUp, LogIn, PhoneCall
 } from 'lucide-react';
@@ -10,6 +10,7 @@ import { Preloader } from './components/MotionEffects';
 import AuthModal from './components/AuthModal';
 import DashboardTab from './components/DashboardTab';
 import DutiesTab from './components/DutiesTab';
+import DailyRoutineTab from './components/DailyRoutineTab';
 import RoutinesTab from './components/RoutinesTab';
 import EmergencyTab from './components/EmergencyTab';
 import DocumentsTab from './components/DocumentsTab';
@@ -87,6 +88,7 @@ export default function App() {
       label: 'Daily Care',
       items: [
         { id: 'dashboard', label: t.nav.dashboard, icon: LayoutDashboard },
+        { id: 'daily-routine', label: 'Daily Routine', icon: Sunrise },
         { id: 'duties', label: t.nav.duties, icon: Users, badge: counters.pendingDuties || null },
         { id: 'routines', label: 'Doctor Appointments', icon: CalendarClock, badge: counters.upcomingAppointments || null },
       ],
@@ -286,6 +288,9 @@ export default function App() {
           )}
           {activeTab === 'duties' && (
             <DutiesTab members={members} onDataChanged={refreshCore} notify={notify} />
+          )}
+          {activeTab === 'daily-routine' && (
+            <DailyRoutineTab members={members} lang={lang} onDataChanged={refreshCore} notify={notify} />
           )}
           {activeTab === 'routines' && (
             <RoutinesTab members={members} lang={lang} onDataChanged={refreshCore} notify={notify} />
